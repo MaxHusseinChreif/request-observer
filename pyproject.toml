@@ -1,0 +1,16 @@
+[project]
+name = "request-observer"
+version = "0.1.0"
+description = "A minimal FastAPI starter for the DevOps & CI/CD final project."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+]
+
+[dependency-groups]
+dev = [
+    "httpx",
+    "pytest",
+]
