@@ -86,3 +86,91 @@ request out of 150 got a 502, because Nginx can briefly keep the address of a re
 4. **What happens if the app becomes unhealthy while running?** Compose marks it `unhealthy` but does
    not restart it: `restart: unless-stopped` reacts only when the process exits. Kubernetes liveness
    probes do restart a container that fails its check, which is one reason to use Kubernetes.
+
+## 2. Prometheus + Grafana
+
+```
+prometheus -> every 15 s -> app replica 1 :8000/metrics
+                         -> app replica 2 :8000/metrics
+grafana    -> PromQL     -> prometheus:9090
+```
+
+The app only exposes its current counter values. Prometheus collects them every 15 seconds and keeps
+the history. Grafana stores no metrics: it queries Prometheus and draws the result.
+
+### Run, verify, stop
+
+```powershell
+Copy-Item .env.example .env                     # once, then set GRAFANA_ADMIN_PASSWORD in .env
+docker compose --profile observability up -d --build
+# http://localhost:9090/targets   request-observer targets are UP, one per replica
+# http://localhost:9090/rules     ObserverHighErrorRate (needs alerts.yml)
+# http://localhost:3000           Dashboards > Request Observer > Request Observer
+docker compose --profile observability down     # add -v to also delete the stored data
+```
+
+Check the Prometheus config:
+
+```powershell
+docker run --rm -v "${PWD}/monitoring/prometheus:/etc/prometheus" --entrypoint promtool prom/prometheus:v3.17.0 check config /etc/prometheus/prometheus.yml
+```
+
+### Decisions and trade-offs
+
+| Decision | Why | Cost |
+|---|---|---|
+| Compose profile `observability` | Plain `docker compose up` stays app + Nginx | The profile must also be given to `down` |
+| `dns_sd_configs`, not `static_configs` | Every replica becomes its own target | A new replica appears after up to 15 s |
+| Ports bound to `127.0.0.1` | Prometheus has no login, so it must not be reachable from the network | Remote access would need a tunnel or an authenticated proxy |
+| Dashboard and datasource as files | Reviewed in Git and identical on every machine | Changes are made in the JSON, not saved in the UI |
+| Grafana checks for its password at startup | No silent `admin/admin`, and the rest of the stack still runs without a `.env` | A small custom `entrypoint` |
+| Retention of 2 days | Enough for a demo, little disk space | No long-term history |
+
+### Why each replica is scraped separately
+
+Each replica counts only its own requests. With a static `app:8000`, a scrape could reach replica 1 and
+the next one replica 2, all stored as one series. The value would jump up and down, and `rate()`
+reads every drop as a restart, so the result would be wrong. With DNS discovery each replica has its
+own `instance` label, and `sum(rate(...))` adds them into the global view. Always `rate` first, then
+`sum`. Kubernetes has the same situation with two Pods.
+
+### Reading the dashboard
+
+| Panel | Question it answers |
+|---|---|
+| Request rate by route | How much traffic is there, and where? |
+| Error rate | Are we above the 5% alert threshold (dashed line)? |
+| Failed requests by status | Is the client wrong (4xx) or the service broken (5xx)? |
+| Latency p50 / p95 | How slow is a typical request, and a slow one? |
+| Requests by category | Which categories are used? (business metric) |
+| Replicas scraped | Can Prometheus read every replica? |
+
+- `rate(x[5m])` is the average increase per second over the last 5 minutes.
+- `or vector(0)` in the error rate shows 0% when nothing has failed yet. Without it the panel says
+  "No data", because the failure counter does not exist before the first failure.
+- `/health` is left out of traffic and latency: the container health check calls it every 10 seconds and
+  would make latency look better than users see. The error rate keeps it, to match the alert exactly.
+- `histogram_quantile` estimates p95 from the histogram buckets, so it is not an exact value.
+
+### Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Grafana restarts, log says `set GRAFANA_ADMIN_PASSWORD in .env` | No `.env`, or an empty password | Create `.env`, then `up -d` again |
+| New password in `.env` is refused | Grafana stores the password in its volume at the first start | `docker compose exec grafana grafana cli admin reset-admin-password <new>` |
+| Target DOWN with `404 Not Found` | This app version has no `/metrics` | Rebuild the app from a `main` that has the metrics |
+| Panels say "No data" | No traffic yet, or fewer than two scrapes | Send requests and wait about 30 seconds |
+| An edited dashboard JSON does not show up | Grafana checks the files every 30 s | Wait, then reload the page; otherwise `docker compose restart grafana` |
+| `ObserverHighErrorRate` is missing in `/rules` | `alerts.yml` was added after Prometheus started | `curl.exe -X POST http://localhost:9090/-/reload` |
+
+### Likely defence questions
+
+5. **Why does Prometheus bypass Nginx?** Nginx blocks `/metrics` and would send each scrape to a
+   different replica. Prometheus is on the same network and reads each replica directly. Check:
+   `/targets` lists container addresses, not `nginx`.
+6. **Why pull metrics instead of the app pushing them?** The app does not need to know Prometheus
+   exists, and a failed scrape is itself a signal (`up == 0`). Check: stop one replica and watch the
+   targets page.
+7. **Is the alert sent by Grafana?** No. Prometheus evaluates `alerts.yml` every 15 seconds; Grafana
+   only draws the same ratio. We have no Alertmanager, so nobody is notified: the alert is visible on
+   the Prometheus Alerts page.
