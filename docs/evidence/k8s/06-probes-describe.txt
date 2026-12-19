@@ -1,0 +1,131 @@
+﻿Name:             request-observer-6946fc5cc8-hpthr
+Namespace:        request-observer
+Priority:         0
+Service Account:  default
+Node:             desktop-control-plane/172.21.0.2
+Start Time:       Sat, 19 Dec 2026 22:07:48 +0200
+Labels:           app.kubernetes.io/name=request-observer
+                  app.kubernetes.io/part-of=cicd-final-project
+                  pod-template-hash=6946fc5cc8
+Annotations:      kubectl.kubernetes.io/restartedAt: 2026-12-19T22:07:48+02:00
+Status:           Running
+IP:               10.244.0.10
+IPs:
+  IP:           10.244.0.10
+Controlled By:  ReplicaSet/request-observer-6946fc5cc8
+Containers:
+  app:
+    Container ID:   containerd://c02bdf71d5b428e80bca9830ccbbe577b47e755921f88d4cff488ab39f973d61
+    Image:          ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9
+    Image ID:       ghcr.io/maxhusseinchreif/request-observer@sha256:9ca443d78aa755030d2ead00546c744ea575a75f22e42f73c148deb057c4a65b
+    Port:           8000/TCP
+    Host Port:      0/TCP
+    State:          Running
+      Started:      Sat, 19 Dec 2026 22:07:49 +0200
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      cpu:     250m
+      memory:  256Mi
+    Requests:
+      cpu:      50m
+      memory:   64Mi
+    Liveness:   http-get http://:http/health delay=10s timeout=2s period=10s #success=1 #failure=3
+    Readiness:  http-get http://:http/health delay=2s timeout=2s period=5s #success=1 #failure=3
+    Environment Variables from:
+      request-observer-config  ConfigMap  Optional: false
+    Environment:               <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-tpbvh (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-tpbvh:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    ConfigMapOptional:       <nil>
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  101s  default-scheduler  Successfully assigned request-observer/request-observer-6946fc5cc8-hpthr to desktop-control-plane
+  Normal  Pulled     100s  kubelet            Container image "ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9" already present on machine and can be accessed by the pod
+  Normal  Created    100s  kubelet            Container created
+  Normal  Started    100s  kubelet            Container started
+
+
+Name:             request-observer-6946fc5cc8-pqs7x
+Namespace:        request-observer
+Priority:         0
+Service Account:  default
+Node:             desktop-control-plane/172.21.0.2
+Start Time:       Sat, 19 Dec 2026 22:07:55 +0200
+Labels:           app.kubernetes.io/name=request-observer
+                  app.kubernetes.io/part-of=cicd-final-project
+                  pod-template-hash=6946fc5cc8
+Annotations:      kubectl.kubernetes.io/restartedAt: 2026-12-19T22:07:48+02:00
+Status:           Running
+IP:               10.244.0.11
+IPs:
+  IP:           10.244.0.11
+Controlled By:  ReplicaSet/request-observer-6946fc5cc8
+Containers:
+  app:
+    Container ID:   containerd://cd1c48805592d98a1a5d77ec83dfc7da897797807f103939c73b13579235ced2
+    Image:          ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9
+    Image ID:       ghcr.io/maxhusseinchreif/request-observer@sha256:9ca443d78aa755030d2ead00546c744ea575a75f22e42f73c148deb057c4a65b
+    Port:           8000/TCP
+    Host Port:      0/TCP
+    State:          Running
+      Started:      Sat, 19 Dec 2026 22:07:56 +0200
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      cpu:     250m
+      memory:  256Mi
+    Requests:
+      cpu:      50m
+      memory:   64Mi
+    Liveness:   http-get http://:http/health delay=10s timeout=2s period=10s #success=1 #failure=3
+    Readiness:  http-get http://:http/health delay=2s timeout=2s period=5s #success=1 #failure=3
+    Environment Variables from:
+      request-observer-config  ConfigMap  Optional: false
+    Environment:               <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-ddzrl (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-ddzrl:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    ConfigMapOptional:       <nil>
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  94s   default-scheduler  Successfully assigned request-observer/request-observer-6946fc5cc8-pqs7x to desktop-control-plane
+  Normal  Pulled     93s   kubelet            Container image "ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9" already present on machine and can be accessed by the pod
+  Normal  Created    93s   kubelet            Container created
+  Normal  Started    93s   kubelet            Container started
+

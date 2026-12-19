@@ -1,0 +1,15 @@
+﻿{"status":"ok"}
+{"service":"request-observer","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes","instance":"request-observer-68cb5f6fd8-tcwmz"}
+{"request_count":0,"instance":"request-observer-68cb5f6fd8-2xs24","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":0,"instance":"request-observer-68cb5f6fd8-tcwmz","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":0,"instance":"request-observer-68cb5f6fd8-tcwmz","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":0,"instance":"request-observer-68cb5f6fd8-tcwmz","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":0,"instance":"request-observer-68cb5f6fd8-2xs24","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":0,"instance":"request-observer-68cb5f6fd8-2xs24","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":0,"instance":"request-observer-68cb5f6fd8-tcwmz","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":0,"instance":"request-observer-68cb5f6fd8-tcwmz","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":0,"instance":"request-observer-68cb5f6fd8-2xs24","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":0,"instance":"request-observer-68cb5f6fd8-tcwmz","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":0,"instance":"request-observer-68cb5f6fd8-2xs24","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":0,"instance":"request-observer-68cb5f6fd8-tcwmz","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
