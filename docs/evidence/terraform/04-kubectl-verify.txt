@@ -1,0 +1,24 @@
+$ kubectl get namespace request-observer --show-labels
+NAME               STATUS   AGE   LABELS
+request-observer   Active   1s    app.kubernetes.io/managed-by=terraform,app.kubernetes.io/part-of=cicd-final-project,kubernetes.io/metadata.name=request-observer
+
+$ kubectl -n request-observer describe resourcequota team-quota
+Name:            team-quota
+Namespace:       request-observer
+Resource         Used  Hard
+--------         ----  ----
+configmaps       1     10
+limits.cpu       0     2
+limits.memory    0     2Gi
+pods             0     10
+requests.cpu     0     1
+requests.memory  0     1Gi
+services         0     5
+
+$ kubectl -n request-observer describe limitrange team-limits
+Name:       team-limits
+Namespace:  request-observer
+Type        Resource  Min  Max    Default Request  Default Limit  Max Limit/Request Ratio
+----        --------  ---  ---    ---------------  -------------  -----------------------
+Container   cpu       -    500m   50m              250m           -
+Container   memory    -    512Mi  64Mi             256Mi          -

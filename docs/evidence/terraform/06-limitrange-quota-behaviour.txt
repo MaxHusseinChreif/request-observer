@@ -1,0 +1,5 @@
+# 1) Pod with NO resources -> LimitRange injects the defaults
+{"limits":{"cpu":"250m","memory":"256Mi"},"requests":{"cpu":"50m","memory":"64Mi"}}
+
+# 2) Container asking for more than the LimitRange max (cpu 1 > 500m) -> rejected
+Error from server (Forbidden): pods "too-big" is forbidden: maximum cpu usage per Container is 500m, but limit is 1
