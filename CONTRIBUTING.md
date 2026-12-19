@@ -9,10 +9,10 @@ Each person owns separate files, so we can work in parallel without merge confli
 
 | Owner | Area | Owns |
 |---|---|---|
-| Hussein Chreif (`@MaxHusseinChreif`) — lead | Delivery & governance | `Dockerfile`, `.dockerignore`, `.github/`, `.gitignore`, `.gitattributes`, `CONTRIBUTING.md`, `README.md`, `evidence.md`, `docs/CONTRACTS.md`, `docs/architecture.md`, `docs/defence-qa.md`, dev-tool config in `pyproject.toml` |
+| Hussein Chreif (`@MaxHusseinChreif`) — lead | Delivery & governance, Terraform | `Dockerfile`, `.dockerignore`, `.github/`, `.gitignore`, `.gitattributes`, `CONTRIBUTING.md`, `README.md`, `evidence.md`, `docs/CONTRACTS.md`, `docs/architecture.md`, `docs/defence-qa.md`, dev-tool config in `pyproject.toml`, `terraform/`, `docs/notes/terraform.md`, `docs/evidence/terraform/` |
 | Hussein Chalhoub (`@husseinchalhoubb`) | Application & metrics | `app/`, `tests/`, `scripts/traffic.py`, `monitoring/prometheus/alerts.yml`, `monitoring/prometheus/tests/`, runtime dependencies in `pyproject.toml` + `uv.lock`, `docs/notes/app-and-metrics.md`, `docs/evidence/app/`, `docs/evidence/alert/` |
 | Komayl Dbouk (`@komayl-dbouk`) | Runtime, observability, host config | `compose.yaml`, `.env.example`, `nginx/`, `monitoring/prometheus/prometheus.yml`, `monitoring/grafana/`, `ansible/`, `docs/notes/runtime-observability-ansible.md`, `docs/evidence/compose/`, `docs/evidence/grafana/`, `docs/evidence/ansible/` |
-| Mostafa Younes (`@younes285`) | Kubernetes & Terraform | `k8s/`, `terraform/`, `docs/notes/kubernetes-terraform.md`, `docs/evidence/k8s/`, `docs/evidence/terraform/` |
+| Mostafa Younes (`@younes285`) | Kubernetes | `k8s/`, `docs/notes/kubernetes.md`, `docs/evidence/k8s/` |
 
 ### Need a change in someone else's area?
 Don't edit their files. Write it in your PR description under **"Requests to other owners"**
