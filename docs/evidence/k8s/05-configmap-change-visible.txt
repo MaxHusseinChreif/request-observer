@@ -1,32 +1,43 @@
-﻿BEFORE: container environment
-general,web,mobile,api
-configmap/request-observer-config patched
-AFTER PATCH, BEFORE RESTART: existing container environment
-general,web,mobile,api
-deployment.apps/request-observer restarted
-Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
-Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
-Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
-Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
-Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
-Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
-deployment "request-observer" successfully rolled out
-AFTER RESTART: container environment
-general,web,mobile,api,iot
-Current image lacks allowed_categories; API category demonstration remains blocked.
-{"service":"request-observer","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes","instance":"request-observer-6f7ff55cf9-wk2k6"}
+Recorded 2026-12-20 on docker-desktop (kind), image ghcr.io/maxhusseinchreif/request-observer:0335f27fff67622632021ed2b248f62647293929
+/info and POST /requests go through the Service (http://request-observer) from inside a Pod (the image has no curl, so Python's urllib is used).
+
+$ kubectl apply -k k8s/
 namespace/request-observer unchanged
-configmap/request-observer-config configured
+configmap/request-observer-config unchanged
 service/request-observer unchanged
 deployment.apps/request-observer unchanged
-deployment.apps/request-observer restarted
-Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
-Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
-Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
-Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
-Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
-Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
 deployment "request-observer" successfully rolled out
-RESTORED
-general,web,mobile,api
 
+=== BEFORE: ConfigMap value, container environment, /info, POST iot
+general,web,mobile,api
+general,web,mobile,api
+{"service":"request-observer","version":"0335f27fff67622632021ed2b248f62647293929","environment":"kubernetes","instance":"request-observer-5fcdddf55f-xtl74","allowed_categories":["general","web","mobile","api"]}
+POST {"category":"iot"} -> 422 {"detail":"category 'iot' is not allowed; allowed: general, web, mobile, api"}
+
+$ kubectl patch configmap request-observer-config --type merge -p '{"data":{"ALLOWED_CATEGORIES":"general,web,mobile,api,iot"}}'
+configmap/request-observer-config patched
+
+=== AFTER PATCH, BEFORE RESTART: running containers keep the environment they started with
+general,web,mobile,api
+{"service":"request-observer","version":"0335f27fff67622632021ed2b248f62647293929","environment":"kubernetes","instance":"request-observer-5fcdddf55f-h7s27","allowed_categories":["general","web","mobile","api"]}
+POST {"category":"iot"} -> 422 {"detail":"category 'iot' is not allowed; allowed: general, web, mobile, api"}
+
+$ kubectl rollout restart deployment/request-observer
+deployment.apps/request-observer restarted
+deployment "request-observer" successfully rolled out
+
+=== AFTER RESTART: new Pods read the new ConfigMap value
+request-observer-5599677ff7-296zh   true
+request-observer-5599677ff7-fxpxb   true
+general,web,mobile,api,iot
+{"service":"request-observer","version":"0335f27fff67622632021ed2b248f62647293929","environment":"kubernetes","instance":"request-observer-5599677ff7-fxpxb","allowed_categories":["general","web","mobile","api","iot"]}
+POST {"category":" IoT "} -> 200 {"count":1,"served_by":"request-observer-5599677ff7-296zh","category":"iot","category_count":1}
+POST {"category":"sports"} -> 422 {"detail":"category 'sports' is not allowed; allowed: general, web, mobile, api, iot"}
+
+=== RESTORE the declared ConfigMap: kubectl apply -k k8s/, then restart
+configmap/request-observer-config configured
+deployment.apps/request-observer restarted
+deployment "request-observer" successfully rolled out
+request-observer-8f75b886d-75bxf   true
+request-observer-8f75b886d-97zx2   true
+{"service":"request-observer","version":"0335f27fff67622632021ed2b248f62647293929","environment":"kubernetes","instance":"request-observer-8f75b886d-97zx2","allowed_categories":["general","web","mobile","api"]}
