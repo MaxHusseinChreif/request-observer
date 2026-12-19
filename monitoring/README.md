@@ -1,0 +1,1 @@
+# monitoring/ — Prometheus config + Grafana provisioning: Komayl Dbouk (@komayl-dbouk); alert rule + promtool tests (prometheus/alerts.yml, prometheus/tests/): Hussein Chalhoub (@husseinchalhoubb). See docs/CONTRACTS.md §4–6.
