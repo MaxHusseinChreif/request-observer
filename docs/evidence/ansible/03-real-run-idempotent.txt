@@ -1,0 +1,138 @@
+Target: a disposable Ubuntu 24.04 container with systemd, not a real server.
+The same playbook (ansible/site.yml) was run on it several times.
+
+=== First run: empty machine
+PLAY [Prepare the deployment host and run the application] *********************
+
+TASK [Gathering Facts] *********************************************************
+ok: [app-host-1]
+
+TASK [deploy_user : Ensure the deploy group exists] ****************************
+changed: [app-host-1]
+
+TASK [deploy_user : Ensure the docker group exists] ****************************
+changed: [app-host-1]
+
+TASK [deploy_user : Ensure the deploy user exists] *****************************
+changed: [app-host-1]
+
+TASK [deploy_user : Install the deploy user's public SSH key] ******************
+changed: [app-host-1]
+
+TASK [docker : Install prerequisites] ******************************************
+changed: [app-host-1]
+
+TASK [docker : Create the apt keyrings directory] ******************************
+ok: [app-host-1]
+
+TASK [docker : Download the Docker signing key] ********************************
+changed: [app-host-1]
+
+TASK [docker : Add the Docker apt repository] **********************************
+changed: [app-host-1]
+
+TASK [docker : Refresh the apt cache after a repository change] ****************
+changed: [app-host-1]
+
+TASK [docker : Create the Docker configuration directory] **********************
+changed: [app-host-1]
+
+TASK [docker : Limit the size of container logs] *******************************
+changed: [app-host-1]
+
+TASK [docker : Install Docker Engine and the Compose plugin] *******************
+changed: [app-host-1]
+
+TASK [docker : Start Docker now and at every boot] *****************************
+changed: [app-host-1]
+
+TASK [docker : Apply a pending Docker restart before the app starts] ***********
+
+RUNNING HANDLER [docker : Restart Docker] **************************************
+changed: [app-host-1]
+
+TASK [app_stack : Create the application directories] **************************
+changed: [app-host-1] => (item=/srv/request-observer)
+changed: [app-host-1] => (item=/srv/request-observer/nginx)
+
+TASK [app_stack : Write the production Compose file] ***************************
+changed: [app-host-1]
+
+TASK [app_stack : Copy the Nginx configuration] ********************************
+changed: [app-host-1]
+
+TASK [app_stack : Start the application] ***************************************
+changed: [app-host-1]
+
+RUNNING HANDLER [app_stack : Restart Nginx] ************************************
+changed: [app-host-1]
+
+PLAY RECAP *********************************************************************
+app-host-1                 : ok=20   changed=18   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+=== Run again without any change
+PLAY [Prepare the deployment host and run the application] *********************
+
+TASK [Gathering Facts] *********************************************************
+ok: [app-host-1]
+
+TASK [deploy_user : Ensure the deploy group exists] ****************************
+ok: [app-host-1]
+
+TASK [deploy_user : Ensure the docker group exists] ****************************
+ok: [app-host-1]
+
+TASK [deploy_user : Ensure the deploy user exists] *****************************
+ok: [app-host-1]
+
+TASK [deploy_user : Install the deploy user's public SSH key] ******************
+ok: [app-host-1]
+
+TASK [docker : Install prerequisites] ******************************************
+ok: [app-host-1]
+
+TASK [docker : Create the apt keyrings directory] ******************************
+ok: [app-host-1]
+
+TASK [docker : Download the Docker signing key] ********************************
+ok: [app-host-1]
+
+TASK [docker : Add the Docker apt repository] **********************************
+ok: [app-host-1]
+
+TASK [docker : Refresh the apt cache after a repository change] ****************
+skipping: [app-host-1]
+
+TASK [docker : Create the Docker configuration directory] **********************
+ok: [app-host-1]
+
+TASK [docker : Limit the size of container logs] *******************************
+ok: [app-host-1]
+
+TASK [docker : Install Docker Engine and the Compose plugin] *******************
+ok: [app-host-1]
+
+TASK [docker : Start Docker now and at every boot] *****************************
+ok: [app-host-1]
+
+TASK [docker : Apply a pending Docker restart before the app starts] ***********
+
+TASK [app_stack : Create the application directories] **************************
+ok: [app-host-1] => (item=/srv/request-observer)
+ok: [app-host-1] => (item=/srv/request-observer/nginx)
+
+TASK [app_stack : Write the production Compose file] ***************************
+ok: [app-host-1]
+
+TASK [app_stack : Copy the Nginx configuration] ********************************
+ok: [app-host-1]
+
+TASK [app_stack : Start the application] ***************************************
+ok: [app-host-1]
+
+PLAY RECAP *********************************************************************
+app-host-1                 : ok=17   changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+
+=== The application on the target
+$ curl -s http://localhost:8080/info
+{"service":"request-observer","version":"386c7beb304873b555255809c02e71d271e63c2d","environment":"compose","instance":"7b7fb67e67ed"}

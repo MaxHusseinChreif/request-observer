@@ -1,0 +1,3 @@
+PS> ansible-lint -c ansible/.ansible-lint ansible/
+ansible-lint 26.11.1 using ansible-core:2.22.1 ansible-compat:26.11.1 ruamel-yaml:0.19.1
+Passed: 0 failure(s), 0 warning(s) in 15 files processed of 19 encountered. Profile 'production' was required, and it passed.
