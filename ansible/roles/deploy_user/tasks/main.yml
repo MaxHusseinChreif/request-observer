@@ -1,0 +1,29 @@
+---
+- name: Ensure the deploy group exists
+  ansible.builtin.group:
+    name: "{{ deploy_user }}"
+    state: present
+
+# Created here as well as by the Docker package, so the order of the roles does not matter.
+- name: Ensure the docker group exists
+  ansible.builtin.group:
+    name: docker
+    system: true
+    state: present
+
+- name: Ensure the deploy user exists
+  ansible.builtin.user:
+    name: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    groups: docker
+    append: true
+    shell: /bin/bash
+    create_home: true
+    state: present
+
+- name: Install the deploy user's public SSH key
+  ansible.posix.authorized_key:
+    user: "{{ deploy_user }}"
+    key: "{{ deploy_user_public_key }}"
+    state: present
+  when: deploy_user_public_key | length > 0

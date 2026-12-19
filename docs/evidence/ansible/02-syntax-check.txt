@@ -1,0 +1,3 @@
+PS> ansible-playbook -i ansible/inventory.example.yml ansible/site.yml --syntax-check
+
+playbook: ansible/site.yml
