@@ -48,9 +48,44 @@ jobs:
       - name: Type check (mypy)
         run: uv run mypy app
 
+  # Stage 1 (quality), parallel job: Infrastructure as Code checks for terraform/.
+  # No cluster and no credentials: init without a backend, then static validation.
+  quality-terraform:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+
+      - name: Format check (terraform fmt -check)
+        run: terraform fmt -check -recursive -diff
+
+      - name: Init without backend (terraform init -backend=false)
+        run: terraform init -backend=false -input=false -lockfile=readonly
+
+      - name: Validate (terraform validate)
+        run: terraform validate
+
+      - name: Write summary
+        run: |
+          {
+            echo "## Terraform"
+            echo
+            echo "\`terraform fmt -check\`, \`terraform init -backend=false\`, \`terraform validate\`: passed"
+          } >> "$GITHUB_STEP_SUMMARY"
+
   # ---------------------------------------------------------------- stage 2
   test:
-    needs: [quality]
+    # Waits for every quality job, so the stage order quality -> test is kept.
+    needs: [quality, quality-terraform]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
