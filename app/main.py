@@ -1,10 +1,13 @@
 """Request Observer — a minimal FastAPI starter application."""
 
-import os
 import socket
 import threading
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+
+from app import categories
+from app.categories import CategoryIn
+from app.config import get_allowed_categories, get_environment, get_version
 
 app = FastAPI(title="Request Observer")
 
@@ -18,21 +21,12 @@ def get_hostname() -> str:
     return socket.gethostname()
 
 
-def get_version() -> str:
-    """Return the configured app version, defaulting to 'dev'."""
-    return os.environ.get("APP_VERSION", "dev")
-
-
-def get_environment() -> str:
-    """Return the configured environment, defaulting to 'local'."""
-    return os.environ.get("APP_ENVIRONMENT", "local")
-
-
 def reset_counter() -> None:
     """Reset the in-memory counter. Intended for tests only."""
     global _counter
     with _counter_lock:
         _counter = 0
+    categories.reset()
 
 
 @app.get("/health")
@@ -47,16 +41,30 @@ def info() -> dict:
         "version": get_version(),
         "environment": get_environment(),
         "instance": get_hostname(),
+        "allowed_categories": get_allowed_categories(),
     }
 
 
 @app.post("/requests")
-def register_request() -> dict:
+def register_request(body: CategoryIn | None = None) -> dict:
     global _counter
+    category = body.category if body is not None else "general"
+    if not categories.is_allowed(category):
+        allowed = list(dict.fromkeys(["general", *get_allowed_categories()]))
+        raise HTTPException(
+            status_code=422,
+            detail=f"category '{category}' is not allowed; allowed: {', '.join(allowed)}",
+        )
     with _counter_lock:
         _counter += 1
         count = _counter
-    return {"count": count, "served_by": get_hostname()}
+    category_count = categories.record(category)
+    return {
+        "count": count,
+        "served_by": get_hostname(),
+        "category": category,
+        "category_count": category_count,
+    }
 
 
 @app.get("/stats")
@@ -68,4 +76,5 @@ def stats() -> dict:
         "instance": get_hostname(),
         "version": get_version(),
         "environment": get_environment(),
+        "by_category": categories.snapshot(),
     }
