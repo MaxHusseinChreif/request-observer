@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: request-observer
+  labels:
+    app.kubernetes.io/name: request-observer
+    app.kubernetes.io/part-of: cicd-final-project
