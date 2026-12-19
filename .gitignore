@@ -26,3 +26,23 @@ dist/
 # OS
 .DS_Store
 Thumbs.db
+
+
+# Secrets / local env
+.env
+
+# Terraform / OpenTofu
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform/generated/
+
+# Ansible
+*.retry
+
+# CI artifacts
+image.tar
+report.xml
+coverage.xml
+.mypy_cache/
+.ruff_cache/

@@ -1,0 +1,187 @@
+# CI pipeline: quality -> test -> build -> publish
+# GitHub Actions has no "stages" keyword: each stage is a job, and `needs:` chains them,
+# so a job only starts when the previous one succeeded (a failure skips everything after it).
+name: CI
+
+on:
+  pull_request:
+    branches: [main] # every PR targeting main: quality, test, build (publish is skipped)
+  push:
+    branches: [main] # every merge into main: all four stages, including publish
+  workflow_dispatch:
+
+# Least privilege by default; only `publish` gets write access to packages.
+permissions:
+  contents: read
+
+# One run per ref; a new push to a PR cancels the previous run of that PR (never on main).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  # ---------------------------------------------------------------- stage 1
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+
+      - name: Install dependencies (locked)
+        run: uv sync --frozen
+
+      - name: Format check (ruff format)
+        run: uv run ruff format --check .
+
+      - name: Lint (ruff check)
+        run: uv run ruff check --output-format=github .
+
+      - name: Type check (mypy)
+        run: uv run mypy app
+
+  # ---------------------------------------------------------------- stage 2
+  test:
+    needs: [quality]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+
+      - name: Install dependencies (locked)
+        run: uv sync --frozen
+
+      - name: Run tests with coverage
+        run: uv run pytest --cov=app --cov-report=xml --cov-report=term --junitxml=report.xml
+
+      - name: Write test summary
+        if: always()
+        run: |
+          {
+            echo "## Tests"
+            echo
+            if [ -f .coverage ]; then
+              echo "### Coverage"
+              uv run coverage report --format=markdown
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: |
+            report.xml
+            coverage.xml
+          retention-days: 7
+
+  # ---------------------------------------------------------------- stage 3
+  build:
+    needs: [test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compute image name (GHCR requires lowercase)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/request-observer" >> "$GITHUB_ENV"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build image (not pushed)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          push: false
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          build-args: APP_VERSION=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test (container must answer /health)
+        run: |
+          docker run -d --name smoke -p 8000:8000 "$IMAGE:$GITHUB_SHA"
+          for _ in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health; then
+              echo
+              curl -fsS http://localhost:8000/info
+              echo
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Container did not become healthy" >&2
+          docker logs smoke
+          exit 1
+
+      - name: Save image for the publish job
+        run: docker save "$IMAGE:$GITHUB_SHA" -o image.tar
+
+      - name: Upload image artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: image
+          path: image.tar
+          retention-days: 1
+
+      - name: Write build summary
+        run: echo "Built and smoke-tested \`$IMAGE:$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+
+  # ---------------------------------------------------------------- stage 4
+  publish:
+    needs: [build]
+    # Only after a merge: a push to main. On pull requests this job shows as "skipped".
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Compute image name (GHCR requires lowercase)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/request-observer" >> "$GITHUB_ENV"
+
+      - name: Download image artifact (the exact image built and tested above)
+        uses: actions/download-artifact@v8
+        with:
+          name: image
+
+      - name: Load image
+        run: docker load -i image.tar
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push immutable commit-SHA tag
+        run: docker push "$IMAGE:$GITHUB_SHA"
+
+      - name: Write publish summary
+        run: |
+          {
+            echo "## Published image"
+            echo
+            echo "\`$IMAGE:$GITHUB_SHA\`"
+            echo
+            echo "Pull: \`docker pull $IMAGE:$GITHUB_SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
