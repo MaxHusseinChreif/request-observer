@@ -11,4 +11,4 @@ Links and screenshots proving each deliverable. Screenshots live in `docs/eviden
 | Grafana dashboard with traffic | TODO | Komayl Dbouk |
 | Alert evaluation (promtool test + pending → firing) | TODO | Hussein Chalhoub / Komayl Dbouk |
 | Kubernetes workload (2 Pods, Service, recovery, ConfigMap, probes) | TODO | Mostafa Younes |
-| IaC validation (terraform fmt/init/validate, ansible-lint, syntax-check) | TODO | Mostafa Younes / Komayl Dbouk |
+| IaC validation (terraform fmt/init/validate, ansible-lint, syntax-check) | TODO | Hussein Chreif / Komayl Dbouk |

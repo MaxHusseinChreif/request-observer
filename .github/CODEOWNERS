@@ -5,7 +5,7 @@
 # Fallback
 *                                       @MaxHusseinChreif
 
-# Lead — delivery & governance (reviewed by teammates)
+# Lead — delivery & governance + Terraform (reviewed by teammates)
 /.github/                               @husseinchalhoubb @komayl-dbouk @younes285
 /Dockerfile                             @husseinchalhoubb @komayl-dbouk @younes285
 /.dockerignore                          @husseinchalhoubb @komayl-dbouk @younes285
@@ -17,6 +17,13 @@
 /docs/CONTRACTS.md                      @husseinchalhoubb @komayl-dbouk @younes285
 /docs/architecture.md                   @husseinchalhoubb @komayl-dbouk @younes285
 /docs/defence-qa.md                     @husseinchalhoubb @komayl-dbouk @younes285
+/terraform/                             @husseinchalhoubb @komayl-dbouk @younes285
+/docs/notes/terraform.md                @husseinchalhoubb @komayl-dbouk @younes285
+/docs/evidence/terraform/               @husseinchalhoubb @komayl-dbouk @younes285
+# Folder placeholders (otherwise only the * fallback = the lead, who cannot approve own PRs)
+/monitoring/README.md                   @husseinchalhoubb @komayl-dbouk @younes285
+/docs/notes/README.md                   @husseinchalhoubb @komayl-dbouk @younes285
+/docs/evidence/README.md                @husseinchalhoubb @komayl-dbouk @younes285
 
 # Member 2 — application & metrics
 /app/                                   @MaxHusseinChreif @husseinchalhoubb
@@ -42,9 +49,7 @@
 /docs/evidence/grafana/                 @MaxHusseinChreif @komayl-dbouk
 /docs/evidence/ansible/                 @MaxHusseinChreif @komayl-dbouk
 
-# Member 4 — Kubernetes & Terraform
+# Member 4 — Kubernetes
 /k8s/                                   @MaxHusseinChreif @younes285
-/terraform/                             @MaxHusseinChreif @younes285
-/docs/notes/kubernetes-terraform.md     @MaxHusseinChreif @younes285
+/docs/notes/kubernetes.md               @MaxHusseinChreif @younes285
 /docs/evidence/k8s/                     @MaxHusseinChreif @younes285
-/docs/evidence/terraform/               @MaxHusseinChreif @younes285

@@ -29,10 +29,10 @@ dashboard and an alert.
 
 | Member | GitHub | Area |
 |---|---|---|
-| Hussein Chreif (lead) | [@MaxHusseinChreif](https://github.com/MaxHusseinChreif) | Delivery & governance: CI pipeline, Git workflow, Dockerfile, docs, evidence, reviews |
+| Hussein Chreif (lead) | [@MaxHusseinChreif](https://github.com/MaxHusseinChreif) | Delivery & governance: CI pipeline, Git workflow, Dockerfile, Terraform, docs, evidence, reviews |
 | Hussein Chalhoub | [@husseinchalhoubb](https://github.com/husseinchalhoubb) | Application enhancement, Prometheus metrics, alert rule |
 | Komayl Dbouk | [@komayl-dbouk](https://github.com/komayl-dbouk) | Compose + Nginx, Prometheus/Grafana stack, Ansible |
-| Mostafa Younes | [@younes285](https://github.com/younes285) | Kubernetes, Terraform |
+| Mostafa Younes | [@younes285](https://github.com/younes285) | Kubernetes workload and demonstrations |
 
 TODO (lead): contribution summary from Git history (commits, merged PRs, contributors graph).
 
@@ -68,7 +68,7 @@ TODO (Hussein Chalhoub + Komayl Dbouk): metrics, PromQL queries, dashboard, aler
 
 ## Infrastructure as Code
 
-TODO (Mostafa Younes + Komayl Dbouk): Terraform vs Ansible, validation results.
+TODO (Hussein Chreif: Terraform + Komayl Dbouk: Ansible): Terraform vs Ansible, validation results.
 
 ## Application enhancement
 
