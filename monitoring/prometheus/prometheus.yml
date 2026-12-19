@@ -1,0 +1,22 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  # A pattern that matches nothing is valid, so this works before alerts.yml exists.
+  - /etc/prometheus/alerts*.yml
+
+scrape_configs:
+  - job_name: request-observer
+    metrics_path: /metrics
+    # Docker DNS returns one address per app container, so every replica becomes its
+    # own target. A static "app:8000" would mix replicas up in a single target.
+    dns_sd_configs:
+      - names: [app]
+        type: A
+        port: 8000
+        refresh_interval: 15s
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
