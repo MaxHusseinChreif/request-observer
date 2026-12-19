@@ -1,0 +1,28 @@
+kubernetes_namespace_v1.team: Creating...
+kubernetes_namespace_v1.team: Creation complete after 0s [id=request-observer]
+kubernetes_resource_quota_v1.team: Creating...
+kubernetes_limit_range_v1.team: Creating...
+local_file.ansible_inventory[0]: Creating...
+local_file.ansible_inventory[0]: Creation complete after 0s [id=18ab15e71060e1f270bf89f438d3e4929495d13d]
+kubernetes_limit_range_v1.team: Creation complete after 0s [id=request-observer/team-limits]
+kubernetes_resource_quota_v1.team: Creation complete after 0s [id=request-observer/team-quota]
+
+Apply complete! Resources: 4 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+ansible_inventory_file = "./generated/inventory.yml"
+limit_range = "team-limits"
+namespace = "request-observer"
+resource_quota = {
+  "hard" = tomap({
+    "configmaps" = "10"
+    "limits.cpu" = "2"
+    "limits.memory" = "2Gi"
+    "pods" = "10"
+    "requests.cpu" = "1"
+    "requests.memory" = "1Gi"
+    "services" = "5"
+  })
+  "name" = "team-quota"
+}
