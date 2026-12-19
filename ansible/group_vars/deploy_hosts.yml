@@ -1,0 +1,11 @@
+---
+deploy_user: deploy
+# Public key allowed to log in as deploy_user. Read from the environment, never from Git.
+# When it is empty, no key is installed.
+deploy_user_public_key: "{{ lookup('ansible.builtin.env', 'DEPLOY_PUBLIC_KEY') }}"
+
+app_dir: /srv/request-observer
+app_image: ghcr.io/maxhusseinchreif/request-observer
+# Full SHA of a commit merged to main. Change it to deploy or roll back a version.
+app_image_tag: "386c7beb304873b555255809c02e71d271e63c2d"
+app_allowed_categories: general,web,mobile,api

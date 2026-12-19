@@ -1,0 +1,38 @@
+---
+- name: Create the application directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: "0755"
+  loop:
+    - "{{ app_dir }}"
+    - "{{ app_dir }}/nginx"
+
+- name: Write the production Compose file
+  ansible.builtin.template:
+    src: compose.yaml.j2
+    dest: "{{ app_dir }}/compose.yaml"
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: "0644"
+
+# The same file as in local development, so both proxies behave the same.
+- name: Copy the Nginx configuration
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../nginx/nginx.conf"
+    dest: "{{ app_dir }}/nginx/nginx.conf"
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: "0644"
+  notify: Restart Nginx
+
+# No docker login: the image is public on ghcr.io.
+- name: Start the application
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_dir }}"
+    state: present
+    pull: always
+    wait: true
+    wait_timeout: 120

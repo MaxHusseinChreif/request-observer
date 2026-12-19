@@ -1,0 +1,8 @@
+---
+- name: Prepare the deployment host and run the application
+  hosts: deploy_hosts
+  become: true
+  roles:
+    - role: deploy_user
+    - role: docker
+    - role: app_stack
