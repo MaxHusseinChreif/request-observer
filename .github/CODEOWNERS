@@ -1,0 +1,50 @@
+# Code owners — mirrors the ownership table in CONTRIBUTING.md.
+# Later lines win. Teammate areas list the lead + the area owner (the lead's review is required);
+# the lead's files list the three teammates (peer review of the lead's work).
+
+# Fallback
+*                                       @MaxHusseinChreif
+
+# Lead — delivery & governance (reviewed by teammates)
+/.github/                               @husseinchalhoubb @komayl-dbouk @younes285
+/Dockerfile                             @husseinchalhoubb @komayl-dbouk @younes285
+/.dockerignore                          @husseinchalhoubb @komayl-dbouk @younes285
+/.gitignore                             @husseinchalhoubb @komayl-dbouk @younes285
+/.gitattributes                         @husseinchalhoubb @komayl-dbouk @younes285
+/CONTRIBUTING.md                        @husseinchalhoubb @komayl-dbouk @younes285
+/README.md                              @husseinchalhoubb @komayl-dbouk @younes285
+/evidence.md                            @husseinchalhoubb @komayl-dbouk @younes285
+/docs/CONTRACTS.md                      @husseinchalhoubb @komayl-dbouk @younes285
+/docs/architecture.md                   @husseinchalhoubb @komayl-dbouk @younes285
+/docs/defence-qa.md                     @husseinchalhoubb @komayl-dbouk @younes285
+
+# Member 2 — application & metrics
+/app/                                   @MaxHusseinChreif @husseinchalhoubb
+/tests/                                 @MaxHusseinChreif @husseinchalhoubb
+/scripts/                               @MaxHusseinChreif @husseinchalhoubb
+/pyproject.toml                         @MaxHusseinChreif @husseinchalhoubb
+/uv.lock                                @MaxHusseinChreif @husseinchalhoubb
+/monitoring/prometheus/alerts.yml       @MaxHusseinChreif @husseinchalhoubb
+/monitoring/prometheus/tests/           @MaxHusseinChreif @husseinchalhoubb
+/docs/notes/app-and-metrics.md          @MaxHusseinChreif @husseinchalhoubb
+/docs/evidence/app/                     @MaxHusseinChreif @husseinchalhoubb
+/docs/evidence/alert/                   @MaxHusseinChreif @husseinchalhoubb
+
+# Member 3 — runtime, observability stack, host configuration
+/compose.yaml                           @MaxHusseinChreif @komayl-dbouk
+/.env.example                           @MaxHusseinChreif @komayl-dbouk
+/nginx/                                 @MaxHusseinChreif @komayl-dbouk
+/monitoring/prometheus/prometheus.yml   @MaxHusseinChreif @komayl-dbouk
+/monitoring/grafana/                    @MaxHusseinChreif @komayl-dbouk
+/ansible/                               @MaxHusseinChreif @komayl-dbouk
+/docs/notes/runtime-observability-ansible.md  @MaxHusseinChreif @komayl-dbouk
+/docs/evidence/compose/                 @MaxHusseinChreif @komayl-dbouk
+/docs/evidence/grafana/                 @MaxHusseinChreif @komayl-dbouk
+/docs/evidence/ansible/                 @MaxHusseinChreif @komayl-dbouk
+
+# Member 4 — Kubernetes & Terraform
+/k8s/                                   @MaxHusseinChreif @younes285
+/terraform/                             @MaxHusseinChreif @younes285
+/docs/notes/kubernetes-terraform.md     @MaxHusseinChreif @younes285
+/docs/evidence/k8s/                     @MaxHusseinChreif @younes285
+/docs/evidence/terraform/               @MaxHusseinChreif @younes285
