@@ -1,0 +1,9 @@
+PS> curl.exe -i http://localhost:8080/health
+HTTP/1.1 200 OK
+Server: nginx/1.30.9
+Date: Sat, 19 Dec 2026 19:44:24 GMT
+Content-Type: application/json
+Content-Length: 15
+Connection: keep-alive
+
+{"status":"ok"}

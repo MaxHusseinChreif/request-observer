@@ -1,0 +1,16 @@
+PS> curl.exe -i http://localhost:8080/metrics
+HTTP/1.1 403 Forbidden
+Server: nginx/1.30.9
+Date: Sat, 19 Dec 2026 19:44:24 GMT
+Content-Type: text/html
+Content-Length: 153
+Connection: keep-alive
+
+<html>
+<head><title>403 Forbidden</title></head>
+<body>
+<center><h1>403 Forbidden</h1></center>
+<hr><center>nginx/1.30.9</center>
+</body>
+</html>
+
