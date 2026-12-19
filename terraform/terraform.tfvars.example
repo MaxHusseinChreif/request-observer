@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars (git-ignored: it holds machine-specific paths) and adjust.
+# All values below are the defaults from variables.tf.
+config_path        = "~/.kube/config"
+config_context     = "docker-desktop"
+namespace          = "request-observer"
+generate_inventory = true

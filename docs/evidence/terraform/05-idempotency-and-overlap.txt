@@ -1,0 +1,35 @@
+$ terraform plan   # second run: nothing to do (idempotent)
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+# Simulate k8s/namespace.yaml applied by kubectl (same Namespace object, workload labels)
+Warning: resource namespaces/request-observer is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+namespace/request-observer configured
+$ terraform plan   # after kubectl apply on the same Namespace
+kubernetes_namespace_v1.team: Refreshing state... [id=request-observer]
+kubernetes_resource_quota_v1.team: Refreshing state... [id=request-observer/team-quota]
+kubernetes_limit_range_v1.team: Refreshing state... [id=request-observer/team-limits]
+  ~ update in-place
+  # kubernetes_namespace_v1.team will be updated in-place
+  ~ resource "kubernetes_namespace_v1" "team" {
+        id                               = "request-observer"
+      ~ metadata {
+          ~ generation       = 0 -> (known after apply)
+          ~ labels           = {
+              - "app.kubernetes.io/name"       = "request-observer" -> null
+            name             = "request-observer"
+          ~ resource_version = "653877" -> (known after apply)
+Plan: 0 to add, 1 to change, 0 to destroy.
+Note: You didn't use the -out option to save this plan, so Terraform can't
+
+# Fix: Terraform declares app.kubernetes.io/name on the Namespace too (terraform apply), then:
+$ kubectl apply -f k8s-style namespace manifest   # again
+namespace/request-observer unchanged
+$ terraform plan
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+$ kubectl get ns request-observer --show-labels
+NAME               STATUS   AGE   LABELS
+request-observer   Active   28s   app.kubernetes.io/managed-by=terraform,app.kubernetes.io/name=request-observer,app.kubernetes.io/part-of=cicd-final-project,kubernetes.io/metadata.name=request-observer
