@@ -36,6 +36,8 @@ Thumbs.db
 *.tfstate
 *.tfstate.*
 terraform/generated/
+terraform/terraform.tfvars
+.terraform.tfstate.lock.info
 
 # Ansible
 *.retry
