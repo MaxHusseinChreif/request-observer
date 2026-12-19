@@ -1,0 +1,5 @@
+PS> docker compose ps
+NAME                       IMAGE                    COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+request-observer-app-1     request-observer:local   "uvicorn app.main:ap…"   app       6 seconds ago   Up 6 seconds (healthy)   8000/tcp
+request-observer-nginx-1   nginx:1.30.9-alpine      "/docker-entrypoint.…"   nginx     6 seconds ago   Up Less than a second    0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+

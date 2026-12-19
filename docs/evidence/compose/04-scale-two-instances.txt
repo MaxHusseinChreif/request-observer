@@ -1,0 +1,29 @@
+PS> docker compose ps -q nginx
+4f3afab42dfd942f15e1cedba584daec0e79ef3ca326d2be3d3c530ae47233db
+
+PS> docker compose up -d --scale app=2
+PS> 1..6 | % { curl.exe -s http://localhost:8080/stats }
+{"request_count":0,"instance":"c2ea73e12a95","version":"dev","environment":"compose"}
+{"request_count":0,"instance":"24c8e6e6f1d8","version":"dev","environment":"compose"}
+{"request_count":0,"instance":"c2ea73e12a95","version":"dev","environment":"compose"}
+{"request_count":0,"instance":"24c8e6e6f1d8","version":"dev","environment":"compose"}
+{"request_count":0,"instance":"c2ea73e12a95","version":"dev","environment":"compose"}
+{"request_count":0,"instance":"24c8e6e6f1d8","version":"dev","environment":"compose"}
+
+PS> docker compose ps -q nginx
+4f3afab42dfd942f15e1cedba584daec0e79ef3ca326d2be3d3c530ae47233db
+
+PS> docker compose ps
+NAME                       IMAGE                    COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+request-observer-app-1     request-observer:local   "uvicorn app.main:ap…"   app       33 seconds ago   Up 32 seconds (healthy)   8000/tcp
+request-observer-app-2     request-observer:local   "uvicorn app.main:ap…"   app       7 seconds ago    Up 6 seconds (healthy)    8000/tcp
+request-observer-nginx-1   nginx:1.30.9-alpine      "/docker-entrypoint.…"   nginx     33 seconds ago   Up 26 seconds             0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+
+PS> docker compose logs nginx --tail 6
+nginx-1  | 172.21.0.1 [19/Dec/2026:19:47:52 +0000] "GET /stats HTTP/1.1" 200 upstream=172.21.0.2:8000 time=0.001
+nginx-1  | 172.21.0.1 [19/Dec/2026:19:47:52 +0000] "GET /stats HTTP/1.1" 200 upstream=172.21.0.4:8000 time=0.001
+nginx-1  | 172.21.0.1 [19/Dec/2026:19:47:52 +0000] "GET /stats HTTP/1.1" 200 upstream=172.21.0.2:8000 time=0.001
+nginx-1  | 172.21.0.1 [19/Dec/2026:19:47:52 +0000] "GET /stats HTTP/1.1" 200 upstream=172.21.0.4:8000 time=0.001
+nginx-1  | 172.21.0.1 [19/Dec/2026:19:47:52 +0000] "GET /stats HTTP/1.1" 200 upstream=172.21.0.2:8000 time=0.001
+nginx-1  | 172.21.0.1 [19/Dec/2026:19:47:52 +0000] "GET /stats HTTP/1.1" 200 upstream=172.21.0.4:8000 time=0.000
+
