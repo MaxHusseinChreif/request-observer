@@ -1,0 +1,138 @@
+﻿20 files already formatted
+All checks passed!
+Success: no issues found in 2 source files
+============================= test session starts =============================
+platform win32 -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\mosta\OneDrive\Desktop\P_CICD\request-observer
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, cov-7.1.0
+collected 3 items
+
+tests\test_health.py ...                                                 [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\mosta\OneDrive\Desktop\P_CICD\request-observer\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 3 passed, 1 warning in 1.05s =========================
+apiVersion: v1
+kind: Namespace
+metadata:
+  labels:
+    app.kubernetes.io/name: request-observer
+    app.kubernetes.io/part-of: cicd-final-project
+  name: request-observer
+---
+apiVersion: v1
+data:
+  ALLOWED_CATEGORIES: general,web,mobile,api
+  APP_ENVIRONMENT: kubernetes
+kind: ConfigMap
+metadata:
+  labels:
+    app.kubernetes.io/name: request-observer
+    app.kubernetes.io/part-of: cicd-final-project
+  name: request-observer-config
+  namespace: request-observer
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/name: request-observer
+    app.kubernetes.io/part-of: cicd-final-project
+  name: request-observer
+  namespace: request-observer
+spec:
+  ports:
+  - name: http
+    nodePort: 30080
+    port: 80
+    targetPort: http
+  selector:
+    app.kubernetes.io/name: request-observer
+  type: NodePort
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/name: request-observer
+    app.kubernetes.io/part-of: cicd-final-project
+  name: request-observer
+  namespace: request-observer
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: request-observer
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: request-observer
+        app.kubernetes.io/part-of: cicd-final-project
+    spec:
+      containers:
+      - envFrom:
+        - configMapRef:
+            name: request-observer-config
+        image: ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 2
+        name: app
+        ports:
+        - containerPort: 8000
+          name: http
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 2
+          periodSeconds: 5
+          timeoutSeconds: 2
+        resources:
+          limits:
+            cpu: 250m
+            memory: 256Mi
+          requests:
+            cpu: 50m
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 10001
+namespace/request-observer unchanged (server dry run)
+configmap/request-observer-config unchanged (server dry run)
+service/request-observer unchanged (server dry run)
+deployment.apps/request-observer unchanged (server dry run)
+Summary: 4 resources found in 4 files - Valid: 4, Invalid: 0, Errors: 0, Skipped: 0
+{"status":"ok"}
+
+Concurrent localhost NodePort requests: 32
+Pod instances: ['request-observer-6946fc5cc8-dwm5j', 'request-observer-6946fc5cc8-l9fcv']
+Both replicas reached successfully.
+30080/tcp -> 127.0.0.1:30080
+Forwarding TCP port 30080 to 172.21.0.2:30080
+Forwarding TCP port 30080 to 172.21.0.2:30080
+

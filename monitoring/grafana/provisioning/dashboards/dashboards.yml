@@ -1,0 +1,14 @@
+apiVersion: 1
+
+providers:
+  - name: request-observer
+    type: file
+    folder: Request Observer
+    # The JSON file in Git is the source of truth: no edits or deletion in the UI.
+    allowUiUpdates: false
+    disableDeletion: true
+    # Above 10, Grafana polls the files. At 10 or less it waits for file-change events,
+    # which did not arrive through a Windows folder mount.
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards

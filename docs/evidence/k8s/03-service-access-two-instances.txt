@@ -1,0 +1,59 @@
+﻿Windows localhost:30080 -> Docker loopback-only TCP relay on kind network -> actual node NodePort 30080 -> Service -> two Pods
+GET /health
+{"status":"ok"}
+
+POST /requests (nine requests)
+{"count":5,"served_by":"request-observer-6946fc5cc8-dwm5j"}
+
+{"count":6,"served_by":"request-observer-6946fc5cc8-dwm5j"}
+
+{"count":5,"served_by":"request-observer-6946fc5cc8-l9fcv"}
+
+{"count":6,"served_by":"request-observer-6946fc5cc8-l9fcv"}
+
+{"count":7,"served_by":"request-observer-6946fc5cc8-dwm5j"}
+
+{"count":7,"served_by":"request-observer-6946fc5cc8-l9fcv"}
+
+{"count":8,"served_by":"request-observer-6946fc5cc8-l9fcv"}
+
+{"count":8,"served_by":"request-observer-6946fc5cc8-dwm5j"}
+
+{"count":9,"served_by":"request-observer-6946fc5cc8-dwm5j"}
+
+GET /stats
+{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+Relay binding
+30080/tcp -> 127.0.0.1:30080
+
