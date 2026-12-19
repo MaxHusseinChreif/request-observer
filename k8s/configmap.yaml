@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: request-observer-config
+  namespace: request-observer
+  labels:
+    app.kubernetes.io/name: request-observer
+    app.kubernetes.io/part-of: cicd-final-project
+data:
+  APP_ENVIRONMENT: kubernetes
+  ALLOWED_CATEGORIES: general,web,mobile,api
