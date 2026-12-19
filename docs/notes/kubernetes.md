@@ -8,12 +8,13 @@ Docker Desktop 4.44.3, context `docker-desktop`, Kubernetes v1.36.4, using
 Docker Desktop's `kind` provisioning mode on 2026-12-19.
 
 The deployed image is
-`ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9`.
-The image was successfully pulled before pinning it. It supports the original
-counter API, but does not yet expose `allowed_categories` or `/metrics`.
-The application owner must merge the categories enhancement before the complete
-category API demo can pass. Then select a successfully published main SHA,
-pull that exact tag, update `newTag`, and repeat the acceptance checks.
+`ghcr.io/maxhusseinchreif/request-observer:0335f27fff67622632021ed2b248f62647293929`,
+published by CI after the categories enhancement was merged (2026-12-20). It exposes
+`allowed_categories` in `/info` and validates `POST /requests` against
+`ALLOWED_CATEGORIES`. Evidence files 00–04 and 06–09 were recorded on 2026-12-19 with
+the previous image `e084d9d…`; the manifests did not change apart from `newTag`.
+To move to a newer version: pick a published main SHA, pull that exact tag, update
+`newTag`, and repeat the acceptance checks.
 
 Observed results, with real output under [evidence](../evidence/k8s/):
 
@@ -28,8 +29,9 @@ Observed results, with real output under [evidence](../evidence/k8s/):
   connections to the real node NodePort. `/health` passes and repeated `/stats`
   responses show both Pod names with separate counts (9 and 8 in the evidence).
   Service port-forward on `localhost:8081` was also tested successfully.
-- ConfigMap injection is demonstrated using the container environment. The
-  `allowed_categories` API demonstration remains blocked by the current image.
+- ConfigMap change demonstrated end to end: after patch + rollout restart, `/info`
+  lists `iot` and `POST /requests {"category":" IoT "}` returns 200; before the
+  restart the same request returned 422.
 
 ## Decisions and trade-offs
 
@@ -75,7 +77,7 @@ target `docker-desktop` to avoid changing another cluster.
 ```powershell
 kubectl config current-context
 kubectl --context docker-desktop get nodes
-docker pull ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9
+docker pull ghcr.io/maxhusseinchreif/request-observer:0335f27fff67622632021ed2b248f62647293929
 docker pull ghcr.io/yannh/kubeconform:v0.8.0
 kubectl kustomize k8s/
 docker run --rm -v "${PWD}/k8s:/k8s" ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary -ignore-filename-pattern kustomization.yaml /k8s
@@ -208,15 +210,17 @@ Remove-Item -LiteralPath $patchPath
 Before restart, the old container keeps `general,web,mobile,api`; after restart,
 the new container gets `general,web,mobile,api,iot`. Reading the environment at
 request time does not update the environment of an already running process.
-After deploying the categories enhancement, also inspect `/info` before and after:
+Show the effect through the API, before the patch, after the patch and after the restart:
 
 ```powershell
-curl.exe --fail --silent --show-error http://localhost:30080/info
+curl.exe --fail --silent --show-error http://localhost:30080/info   # allowed_categories
+curl.exe -s -X POST http://localhost:30080/requests -H "Content-Type: application/json" --data-binary '{\"category\":\"iot\"}'
 ```
 
-The current image lacks `allowed_categories`; do not present its `/info` response
-as successful category validation. If using port-forward, restart it after the
-rollout and use port 8081. Restore the declared settings afterwards:
+Expected: `iot` is rejected (422) before the restart, even after the patch, and accepted
+(200) once the new Pods are running. Without the relay, run the same calls from inside a
+Pod through the Service, as in the evidence file. If using port-forward, restart it after
+the rollout and use port 8081. Restore the declared settings afterwards:
 
 ```powershell
 kubectl --context docker-desktop apply -k k8s/
@@ -313,6 +317,16 @@ not proof that the node can use the image. Import it using the provisioner's
 supported mechanism or keep using GHCR. The local-image alternative was not
 tested here. Restore the SHA image with `kubectl apply -k k8s/` afterwards.
 
+## Cleanup without deleting the namespace
+
+The Namespace, its ResourceQuota and its LimitRange belong to Terraform. `kubectl delete -k k8s/`
+would delete the Namespace too, and the quota and limit range with it. Remove only the workload:
+
+```powershell
+kubectl --context docker-desktop -n request-observer delete deployment,service,configmap -l app.kubernetes.io/name=request-observer
+docker rm -f request-observer-nodeport-relay   # if the relay is running
+```
+
 ## Troubleshooting
 
 | Symptom | Likely cause | Check and fix |
@@ -325,7 +339,8 @@ tested here. Restore the SHA image with `kubectl apply -k k8s/` afterwards.
 | Relay launcher reports a name conflict | The helper already exists | Inspect `docker ps -a`; remove `request-observer-nodeport-relay` when appropriate, then rerun the launcher |
 | Local image cannot be pulled | Host and node image stores differ | Make image available to the actual node or use the public SHA image |
 | ConfigMap changed but app did not | Existing container environment is unchanged | Restart Deployment, wait for rollout, check each new Pod |
-| allowed_categories absent from /info | Old application image | Ask app owner to merge enhancement; select and verify its published SHA |
+| allowed_categories absent from /info | Old application image (before `0335f27…`) | Check `newTag`, then `kubectl apply -k k8s/` |
+| Pods stuck in ContainerCreating / ImagePullBackOff on a slow network | The node pulls from GHCR itself, separately from the host | Pull on the host, then load it into the node: `docker pull <image>` then `docker save <image> \| docker exec -i desktop-control-plane ctr -n k8s.io images import -`; delete the stuck Pods |
 | Quota admission rejection | Missing resource values or insufficient namespace quota | Inspect ResourceQuota and LimitRange; coordinate with Terraform owner |
 | Dry run says namespace not found | Namespace was only dry-run created | Apply namespace first, then rerun the bundle dry run |
 

@@ -6,11 +6,8 @@ Owner: Mostafa Younes (`@younes285`). Names, ports and labels follow
 This bundle contains a Namespace, ConfigMap, two-replica Deployment and NodePort
 Service. Kustomize sets the full-SHA image tag in one place.
 
-The companion documentation PR supplies the [runbook](../docs/notes/kubernetes.md)
-with validation, demos, real evidence, and the current application-image limitation.
-That link becomes available on main after the documentation PR merges.
-For Docker Desktop's kind mode,
-start the optional localhost-only relay before accessing NodePort from Windows:
+See the [runbook](../docs/notes/kubernetes.md) for validation, demos, real evidence
+and cleanup. For Docker Desktop's kind mode, start the optional localhost-only relay before accessing NodePort from Windows:
 
 ```powershell
 .\k8s\start-nodeport-relay.ps1
