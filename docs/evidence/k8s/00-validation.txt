@@ -1,0 +1,129 @@
+﻿Kubernetes rendering and validation, 2026-12-19
+apiVersion: v1
+kind: Namespace
+metadata:
+  labels:
+    app.kubernetes.io/name: request-observer
+    app.kubernetes.io/part-of: cicd-final-project
+  name: request-observer
+---
+apiVersion: v1
+data:
+  ALLOWED_CATEGORIES: general,web,mobile,api
+  APP_ENVIRONMENT: kubernetes
+kind: ConfigMap
+metadata:
+  labels:
+    app.kubernetes.io/name: request-observer
+    app.kubernetes.io/part-of: cicd-final-project
+  name: request-observer-config
+  namespace: request-observer
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/name: request-observer
+    app.kubernetes.io/part-of: cicd-final-project
+  name: request-observer
+  namespace: request-observer
+spec:
+  ports:
+  - name: http
+    nodePort: 30080
+    port: 80
+    targetPort: http
+  selector:
+    app.kubernetes.io/name: request-observer
+  type: NodePort
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/name: request-observer
+    app.kubernetes.io/part-of: cicd-final-project
+  name: request-observer
+  namespace: request-observer
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: request-observer
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: request-observer
+        app.kubernetes.io/part-of: cicd-final-project
+    spec:
+      containers:
+      - envFrom:
+        - configMapRef:
+            name: request-observer-config
+        image: ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 2
+        name: app
+        ports:
+        - containerPort: 8000
+          name: http
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 2
+          periodSeconds: 5
+          timeoutSeconds: 2
+        resources:
+          limits:
+            cpu: 250m
+            memory: 256Mi
+          requests:
+            cpu: 50m
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 10001
+namespace/request-observer unchanged (server dry run)
+configmap/request-observer-config unchanged (server dry run)
+service/request-observer unchanged (server dry run)
+deployment.apps/request-observer unchanged (server dry run)
+Summary: 4 resources found in 4 files - Valid: 4, Invalid: 0, Errors: 0, Skipped: 0
+NAME                               READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                                                                               SELECTOR
+deployment.apps/request-observer   2/2     2            2           9m17s   app          ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9   app.kubernetes.io/name=request-observer
+
+NAME                                          DESIRED   CURRENT   READY   AGE     CONTAINERS   IMAGES                                                                               SELECTOR
+replicaset.apps/request-observer-68cb5f6fd8   0         0         0       9m17s   app          ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9   app.kubernetes.io/name=request-observer,pod-template-hash=68cb5f6fd8
+replicaset.apps/request-observer-6946fc5cc8   2         2         2       2m50s   app          ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9   app.kubernetes.io/name=request-observer,pod-template-hash=6946fc5cc8
+replicaset.apps/request-observer-6f7ff55cf9   0         0         0       3m6s    app          ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9   app.kubernetes.io/name=request-observer,pod-template-hash=6f7ff55cf9
+
+NAME                                    READY   STATUS    RESTARTS   AGE     IP            NODE                    NOMINATED NODE   READINESS GATES
+pod/request-observer-6946fc5cc8-hpthr   1/1     Running   0          2m50s   10.244.0.10   desktop-control-plane   <none>           <none>
+pod/request-observer-6946fc5cc8-pqs7x   1/1     Running   0          2m43s   10.244.0.11   desktop-control-plane   <none>           <none>
+
+NAME                       TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE     SELECTOR
+service/request-observer   NodePort   10.96.245.123   <none>        80:30080/TCP   9m17s   app.kubernetes.io/name=request-observer
+
+NAME                                DATA   AGE
+configmap/kube-root-ca.crt          1      9m18s
+configmap/request-observer-config   2      9m17s
+

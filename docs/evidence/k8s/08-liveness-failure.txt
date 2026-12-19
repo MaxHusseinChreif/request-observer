@@ -1,0 +1,117 @@
+﻿Temporary liveness failure with normal readiness.
+deployment.apps/request-observer patched
+Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
+deployment "request-observer" successfully rolled out
+NAME                                READY   STATUS    RESTARTS     AGE   IP            NODE                    NOMINATED NODE   READINESS GATES
+request-observer-5f76c78647-9zgpn   1/1     Running   0            37s   10.244.0.14   desktop-control-plane   <none>           <none>
+request-observer-5f76c78647-ffglh   0/1     Running   1 (2s ago)   43s   10.244.0.13   desktop-control-plane   <none>           <none>
+LAST SEEN   TYPE      REASON              OBJECT                                   MESSAGE
+5m49s       Normal    Scheduled           pod/request-observer-6946fc5cc8-pqs7x    Successfully assigned request-observer/request-observer-6946fc5cc8-pqs7x to desktop-control-plane
+85s         Normal    Scheduled           pod/request-observer-95f977d97-n22dl     Successfully assigned request-observer/request-observer-95f977d97-n22dl to desktop-control-plane
+12m         Normal    Scheduled           pod/request-observer-68cb5f6fd8-2xs24    Successfully assigned request-observer/request-observer-68cb5f6fd8-2xs24 to desktop-control-plane
+5m56s       Normal    Scheduled           pod/request-observer-6946fc5cc8-hpthr    Successfully assigned request-observer/request-observer-6946fc5cc8-hpthr to desktop-control-plane
+12m         Normal    Scheduled           pod/request-observer-68cb5f6fd8-tcwmz    Successfully assigned request-observer/request-observer-68cb5f6fd8-tcwmz to desktop-control-plane
+43s         Normal    Scheduled           pod/request-observer-5f76c78647-ffglh    Successfully assigned request-observer/request-observer-5f76c78647-ffglh to desktop-control-plane
+6m12s       Normal    Scheduled           pod/request-observer-6f7ff55cf9-vnp8j    Successfully assigned request-observer/request-observer-6f7ff55cf9-vnp8j to desktop-control-plane
+6m5s        Normal    Scheduled           pod/request-observer-6f7ff55cf9-wk2k6    Successfully assigned request-observer/request-observer-6f7ff55cf9-wk2k6 to desktop-control-plane
+6m48s       Normal    Scheduled           pod/request-observer-68cb5f6fd8-jqc4z    Successfully assigned request-observer/request-observer-68cb5f6fd8-jqc4z to desktop-control-plane
+37s         Normal    Scheduled           pod/request-observer-5f76c78647-9zgpn    Successfully assigned request-observer/request-observer-5f76c78647-9zgpn to desktop-control-plane
+12m         Normal    SuccessfulCreate    replicaset/request-observer-68cb5f6fd8   Created pod: request-observer-68cb5f6fd8-2xs24
+12m         Normal    ScalingReplicaSet   deployment/request-observer              Scaled up replica set request-observer-68cb5f6fd8 from 0 to 2
+12m         Normal    SuccessfulCreate    replicaset/request-observer-68cb5f6fd8   Created pod: request-observer-68cb5f6fd8-tcwmz
+12m         Normal    Pulling             pod/request-observer-68cb5f6fd8-2xs24    Pulling image "ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9"
+12m         Normal    Pulling             pod/request-observer-68cb5f6fd8-tcwmz    Pulling image "ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9"
+10m         Normal    Pulled              pod/request-observer-68cb5f6fd8-2xs24    Successfully pulled image "ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9" in 97ms (1m27.947s including waiting). Image size: 57045470 bytes.
+10m         Normal    Created             pod/request-observer-68cb5f6fd8-2xs24    Container created
+10m         Normal    Started             pod/request-observer-68cb5f6fd8-2xs24    Container started
+10m         Normal    Started             pod/request-observer-68cb5f6fd8-tcwmz    Container started
+10m         Normal    Created             pod/request-observer-68cb5f6fd8-tcwmz    Container created
+10m         Normal    Pulled              pod/request-observer-68cb5f6fd8-tcwmz    Successfully pulled image "ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9" in 1m27.953s (1m27.953s including waiting). Image size: 57045470 bytes.
+6m48s       Normal    SuccessfulCreate    replicaset/request-observer-68cb5f6fd8   Created pod: request-observer-68cb5f6fd8-jqc4z
+6m48s       Normal    Killing             pod/request-observer-68cb5f6fd8-2xs24    Stopping container app
+6m47s       Warning   Unhealthy           pod/request-observer-68cb5f6fd8-2xs24    Readiness probe failed: Get "http://10.244.0.6:8000/health": dial tcp 10.244.0.6:8000: connect: connection refused
+6m47s       Normal    Created             pod/request-observer-68cb5f6fd8-jqc4z    Container created
+6m47s       Normal    Pulled              pod/request-observer-68cb5f6fd8-jqc4z    Container image "ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9" already present on machine and can be accessed by the pod
+6m46s       Normal    Started             pod/request-observer-68cb5f6fd8-jqc4z    Container started
+6m12s       Normal    ScalingReplicaSet   deployment/request-observer              Scaled up replica set request-observer-6f7ff55cf9 from 0 to 1
+6m12s       Normal    SuccessfulCreate    replicaset/request-observer-6f7ff55cf9   Created pod: request-observer-6f7ff55cf9-vnp8j
+6m11s       Normal    Started             pod/request-observer-6f7ff55cf9-vnp8j    Container started
+6m11s       Normal    Created             pod/request-observer-6f7ff55cf9-vnp8j    Container created
+6m11s       Normal    Pulled              pod/request-observer-6f7ff55cf9-vnp8j    Container image "ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9" already present on machine and can be accessed by the pod
+6m5s        Normal    SuccessfulDelete    replicaset/request-observer-68cb5f6fd8   Deleted pod: request-observer-68cb5f6fd8-jqc4z
+6m5s        Normal    Pulled              pod/request-observer-6f7ff55cf9-wk2k6    Container image "ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9" already present on machine and can be accessed by the pod
+6m5s        Normal    ScalingReplicaSet   deployment/request-observer              Scaled up replica set request-observer-6f7ff55cf9 from 1 to 2
+6m5s        Normal    Killing             pod/request-observer-68cb5f6fd8-jqc4z    Stopping container app
+6m5s        Normal    ScalingReplicaSet   deployment/request-observer              Scaled down replica set request-observer-68cb5f6fd8 from 2 to 1
+6m5s        Normal    SuccessfulCreate    replicaset/request-observer-6f7ff55cf9   Created pod: request-observer-6f7ff55cf9-wk2k6
+6m5s        Normal    Created             pod/request-observer-6f7ff55cf9-wk2k6    Container created
+6m4s        Normal    Started             pod/request-observer-6f7ff55cf9-wk2k6    Container started
+5m58s       Normal    SuccessfulDelete    replicaset/request-observer-68cb5f6fd8   Deleted pod: request-observer-68cb5f6fd8-tcwmz
+5m58s       Normal    Killing             pod/request-observer-68cb5f6fd8-tcwmz    Stopping container app
+5m58s       Normal    ScalingReplicaSet   deployment/request-observer              Scaled down replica set request-observer-68cb5f6fd8 from 1 to 0
+5m57s       Warning   Unhealthy           pod/request-observer-68cb5f6fd8-tcwmz    Readiness probe failed: Get "http://10.244.0.5:8000/health": dial tcp 10.244.0.5:8000: connect: connection refused
+5m56s       Normal    SuccessfulCreate    replicaset/request-observer-6946fc5cc8   Created pod: request-observer-6946fc5cc8-hpthr
+5m56s       Normal    ScalingReplicaSet   deployment/request-observer              Scaled up replica set request-observer-6946fc5cc8 from 0 to 1
+5m55s       Normal    Started             pod/request-observer-6946fc5cc8-hpthr    Container started
+5m55s       Normal    Created             pod/request-observer-6946fc5cc8-hpthr    Container created
+5m55s       Normal    Pulled              pod/request-observer-6946fc5cc8-hpthr    Container image "ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9" already present on machine and can be accessed by the pod
+5m49s       Normal    Killing             pod/request-observer-6f7ff55cf9-wk2k6    Stopping container app
+5m49s       Normal    ScalingReplicaSet   deployment/request-observer              Scaled up replica set request-observer-6946fc5cc8 from 1 to 2
+5m49s       Normal    ScalingReplicaSet   deployment/request-observer              Scaled down replica set request-observer-6f7ff55cf9 from 2 to 1
+5m49s       Normal    SuccessfulCreate    replicaset/request-observer-6946fc5cc8   Created pod: request-observer-6946fc5cc8-pqs7x
+5m49s       Normal    SuccessfulDelete    replicaset/request-observer-6f7ff55cf9   Deleted pod: request-observer-6f7ff55cf9-wk2k6
+5m48s       Warning   Unhealthy           pod/request-observer-6f7ff55cf9-wk2k6    Readiness probe failed: Get "http://10.244.0.9:8000/health": dial tcp 10.244.0.9:8000: connect: connection refused
+5m48s       Normal    Started             pod/request-observer-6946fc5cc8-pqs7x    Container started
+5m48s       Normal    Created             pod/request-observer-6946fc5cc8-pqs7x    Container created
+5m48s       Normal    Pulled              pod/request-observer-6946fc5cc8-pqs7x    Container image "ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9" already present on machine and can be accessed by the pod
+5m42s       Normal    ScalingReplicaSet   deployment/request-observer              Scaled down replica set request-observer-6f7ff55cf9 from 1 to 0
+5m42s       Normal    Killing             pod/request-observer-6f7ff55cf9-vnp8j    Stopping container app
+5m42s       Normal    SuccessfulDelete    replicaset/request-observer-6f7ff55cf9   Deleted pod: request-observer-6f7ff55cf9-vnp8j
+85s         Normal    SuccessfulCreate    replicaset/request-observer-95f977d97    Created pod: request-observer-95f977d97-n22dl
+84s         Normal    Pulled              pod/request-observer-95f977d97-n22dl     Container image "ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9" already present on machine and can be accessed by the pod
+84s         Normal    Started             pod/request-observer-95f977d97-n22dl     Container started
+84s         Normal    Created             pod/request-observer-95f977d97-n22dl     Container created
+64s         Normal    SuccessfulDelete    replicaset/request-observer-95f977d97    Deleted pod: request-observer-95f977d97-n22dl
+64s         Normal    Killing             pod/request-observer-95f977d97-n22dl     Stopping container app
+64s         Warning   Unhealthy           pod/request-observer-95f977d97-n22dl     Readiness probe failed: HTTP probe failed with statuscode: 404
+43s         Normal    SuccessfulCreate    replicaset/request-observer-5f76c78647   Created pod: request-observer-5f76c78647-ffglh
+37s         Normal    SuccessfulDelete    replicaset/request-observer-6946fc5cc8   Deleted pod: request-observer-6946fc5cc8-pqs7x
+37s         Normal    SuccessfulCreate    replicaset/request-observer-5f76c78647   Created pod: request-observer-5f76c78647-9zgpn
+37s         Normal    Killing             pod/request-observer-6946fc5cc8-pqs7x    Stopping container app
+37s         Normal    Pulled              pod/request-observer-5f76c78647-9zgpn    Container image "ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9" already present on machine and can be accessed by the pod
+36s         Normal    Started             pod/request-observer-5f76c78647-9zgpn    Container started
+36s         Normal    Created             pod/request-observer-5f76c78647-9zgpn    Container created
+31s         Normal    Killing             pod/request-observer-6946fc5cc8-hpthr    Stopping container app
+31s         Normal    SuccessfulDelete    replicaset/request-observer-6946fc5cc8   Deleted pod: request-observer-6946fc5cc8-hpthr
+31s         Normal    ScalingReplicaSet   deployment/request-observer              (combined from similar events): Scaled down replica set request-observer-6946fc5cc8 from 1 to 0
+29s         Warning   Unhealthy           pod/request-observer-6946fc5cc8-hpthr    Readiness probe failed: Get "http://10.244.0.10:8000/health": dial tcp 10.244.0.10:8000: connect: connection refused
+7s          Warning   Unhealthy           pod/request-observer-5f76c78647-9zgpn    Liveness probe failed: HTTP probe failed with statuscode: 404
+3s          Warning   Unhealthy           pod/request-observer-5f76c78647-ffglh    Liveness probe failed: HTTP probe failed with statuscode: 404
+3s          Normal    Killing             pod/request-observer-5f76c78647-ffglh    Container app failed liveness probe, will be restarted
+2s          Normal    Started             pod/request-observer-5f76c78647-ffglh    Container started
+2s          Normal    Pulled              pod/request-observer-5f76c78647-ffglh    Container image "ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9" already present on machine and can be accessed by the pod
+2s          Normal    Created             pod/request-observer-5f76c78647-ffglh    Container created
+2s          Warning   Unhealthy           pod/request-observer-5f76c78647-ffglh    Readiness probe failed: Get "http://10.244.0.13:8000/health": dial tcp 10.244.0.13:8000: connect: connection refused
+Restore manifests
+namespace/request-observer unchanged
+configmap/request-observer-config unchanged
+service/request-observer unchanged
+deployment.apps/request-observer configured
+Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
+deployment "request-observer" successfully rolled out
+NAME                                READY   STATUS        RESTARTS      AGE   IP            NODE                    NOMINATED NODE   READINESS GATES
+request-observer-5f76c78647-9zgpn   1/1     Terminating   1 (9s ago)    50s   10.244.0.14   desktop-control-plane   <none>           <none>
+request-observer-5f76c78647-ffglh   1/1     Terminating   1 (15s ago)   56s   10.244.0.13   desktop-control-plane   <none>           <none>
+request-observer-6946fc5cc8-dwm5j   1/1     Running       0             6s    10.244.0.16   desktop-control-plane   <none>           <none>
+request-observer-6946fc5cc8-l9fcv   1/1     Running       0             12s   10.244.0.15   desktop-control-plane   <none>           <none>
