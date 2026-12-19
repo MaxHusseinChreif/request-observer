@@ -1,0 +1,10 @@
+﻿namespace/request-observer unchanged (server dry run)
+configmap/request-observer-config unchanged (server dry run)
+service/request-observer unchanged (server dry run)
+deployment.apps/request-observer unchanged (server dry run)
+namespace/request-observer unchanged
+configmap/request-observer-config unchanged
+service/request-observer unchanged
+deployment.apps/request-observer unchanged
+deployment "request-observer" successfully rolled out
+
