@@ -1,0 +1,169 @@
+﻿curl.exe : curl: (7) Failed to connect to localhost:30080 after 18 ms: Could not connect to server
+At line:5 char:5
++ & { curl.exe --fail --silent --show-error --max-time 10 http://localh ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 3 ms: Could not connect to server
+At line:5 char:129
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 -X PO ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
+At line:5 char:129
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 -X PO ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
+At line:5 char:129
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 -X PO ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
+At line:5 char:129
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 -X PO ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 2 ms: Could not connect to server
+At line:5 char:129
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 -X PO ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 2 ms: Could not connect to server
+At line:5 char:129
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 -X PO ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
+At line:5 char:129
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 -X PO ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
+At line:5 char:129
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 -X PO ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
+At line:5 char:266
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
+At line:5 char:266
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
+At line:5 char:266
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
+At line:5 char:266
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 2 ms: Could not connect to server
+At line:5 char:266
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
+At line:5 char:266
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 2 ms: Could not connect to server
+At line:5 char:266
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 2 ms: Could not connect to server
+At line:5 char:266
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 2 ms: Could not connect to server
+At line:5 char:266
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 2 ms: Could not connect to server
+At line:5 char:266
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 2 ms: Could not connect to server
+At line:5 char:266
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+curl.exe : curl: (7) Failed to connect to localhost:30080 after 2 ms: Could not connect to server
+At line:5 char:266
++ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+

@@ -1,169 +1,59 @@
-﻿curl.exe : curl: (7) Failed to connect to localhost:30080 after 18 ms: Could not connect to server
-At line:5 char:5
-+ & { curl.exe --fail --silent --show-error --max-time 10 http://localh ...
-+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+﻿Windows localhost:30080 -> Docker loopback-only TCP relay on kind network -> actual node NodePort 30080 -> Service -> two Pods
+GET /health
+{"status":"ok"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 3 ms: Could not connect to server
-At line:5 char:129
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 -X PO ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+POST /requests (nine requests)
+{"count":5,"served_by":"request-observer-6946fc5cc8-dwm5j"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
-At line:5 char:129
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 -X PO ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+{"count":6,"served_by":"request-observer-6946fc5cc8-dwm5j"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
-At line:5 char:129
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 -X PO ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+{"count":5,"served_by":"request-observer-6946fc5cc8-l9fcv"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
-At line:5 char:129
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 -X PO ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+{"count":6,"served_by":"request-observer-6946fc5cc8-l9fcv"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 2 ms: Could not connect to server
-At line:5 char:129
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 -X PO ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+{"count":7,"served_by":"request-observer-6946fc5cc8-dwm5j"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 2 ms: Could not connect to server
-At line:5 char:129
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 -X PO ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+{"count":7,"served_by":"request-observer-6946fc5cc8-l9fcv"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
-At line:5 char:129
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 -X PO ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+{"count":8,"served_by":"request-observer-6946fc5cc8-l9fcv"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
-At line:5 char:129
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 -X PO ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+{"count":8,"served_by":"request-observer-6946fc5cc8-dwm5j"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
-At line:5 char:266
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+{"count":9,"served_by":"request-observer-6946fc5cc8-dwm5j"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
-At line:5 char:266
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+GET /stats
+{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
-At line:5 char:266
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
-At line:5 char:266
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 2 ms: Could not connect to server
-At line:5 char:266
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 1 ms: Could not connect to server
-At line:5 char:266
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 2 ms: Could not connect to server
-At line:5 char:266
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 2 ms: Could not connect to server
-At line:5 char:266
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 2 ms: Could not connect to server
-At line:5 char:266
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 2 ms: Could not connect to server
-At line:5 char:266
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 2 ms: Could not connect to server
-At line:5 char:266
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
 
-curl.exe : curl: (7) Failed to connect to localhost:30080 after 2 ms: Could not connect to server
-At line:5 char:266
-+ ... ch-Object { curl.exe --fail --silent --show-error --max-time 10 http: ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (curl: (7) Faile...nnect to server:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
 
+{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+
+Relay binding
+30080/tcp -> 127.0.0.1:30080
 

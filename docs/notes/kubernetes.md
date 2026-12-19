@@ -23,9 +23,11 @@ Observed results, with real output under [evidence](../evidence/k8s/):
 - Both Pod instances responded through the internal Service and through the
   node's NodePort from a client inside the cluster.
 - A deleted Pod was replaced and the Deployment returned to 2/2 ready.
-- Windows `localhost:30080` refused connections; direct access to the node IP
-  timed out. **The exact Windows NodePort acceptance check remains blocked.**
-  Service port-forward on `localhost:8081` returned `{"status":"ok"}`.
+- Windows `localhost:30080` initially refused connections; direct access to the
+  node IP timed out. A localhost-only Docker TCP relay now forwards Windows
+  connections to the real node NodePort. `/health` passes and repeated `/stats`
+  responses show both Pod names with separate counts (9 and 8 in the evidence).
+  Service port-forward on `localhost:8081` was also tested successfully.
 - ConfigMap injection is demonstrated using the container environment. The
   `allowed_categories` API demonstration remains blocked by the current image.
 
@@ -99,7 +101,20 @@ Real output: [two Pods](../evidence/k8s/02-two-pods-running.txt).
 
 ## Demo 2: Service access and separate counters
 
-On a host where NodePort is reachable:
+On Docker Desktop kind, start the optional host TCP relay once:
+
+```powershell
+.\k8s\start-nodeport-relay.ps1
+```
+
+It reuses the deployed full-SHA image, reads the node address, checks that the
+node belongs to Docker network `kind`, and publishes only `127.0.0.1:30080`.
+The Python TCP relay forwards each connection to the node's real port 30080.
+It does not select a Pod or bypass Kubernetes Service balancing. Its container
+has a read-only root filesystem, runs as UID 10001, and drops all capabilities.
+Do not start it on hosts where NodePort already works or port 30080 is occupied.
+
+Then run the required host checks:
 
 ```powershell
 curl.exe --fail --silent --show-error http://localhost:30080/health
@@ -114,9 +129,19 @@ durable state. Once metrics exist, scrape every Pod and aggregate the appropriat
 counter rates with `sum(rate(...))`; summing current process counters alone does
 not preserve history across restarts.
 
-On this machine the host commands fail. Their actual errors are retained in
-[host access attempt](../evidence/k8s/03-service-access-two-instances.txt).
-For a local HTTP demo, run this in a separate terminal:
+Real successful Windows responses and the loopback binding are saved in
+[host NodePort access](../evidence/k8s/03-service-access-two-instances.txt).
+The [relay validation](../evidence/k8s/09-relay-validation.txt) also records 32
+concurrent Windows requests reaching both Pods, plus quality and schema checks.
+The original failure is retained in
+[before the relay](../evidence/k8s/03-host-nodeport-before-relay.txt).
+Stop the relay when the demo is finished:
+
+```powershell
+docker rm -f request-observer-nodeport-relay
+```
+
+For the alternative single-Pod HTTP demo, run this in a separate terminal:
 
 ```powershell
 kubectl --context docker-desktop -n request-observer port-forward svc/request-observer 8081:80
@@ -125,8 +150,8 @@ curl.exe --fail --silent --show-error http://localhost:8081/health
 ```
 
 Port-forward selects one Pod, so it cannot demonstrate balancing and may need
-restarting after that Pod is deleted or replaced. Keep the NodePort Service;
-this alternate access method does not make the host NodePort check pass.
+restarting after that Pod is deleted or replaced. Keep the NodePort Service.
+The Docker TCP relay, in contrast, still routes through the real NodePort.
 
 To reproduce the successful NodePort balancing test from inside the cluster,
 obtain the node address dynamically and pass it to Python:
@@ -250,7 +275,7 @@ failed liveness probes and container restarts, then restore using `apply -k`
 and wait for the healthy rollout. Stop any watch with Ctrl+C before restoring.
 Real output: [liveness failure](../evidence/k8s/08-liveness-failure.txt).
 
-## Host networking follow-up
+## Host networking explanation
 
 Kind documents that Docker Desktop on Windows needs host port mappings to reach
 node ports: see [extra port mappings](https://kind.sigs.k8s.io/docs/user/configuration/#extra-port-mappings).
@@ -260,12 +285,13 @@ How that mapping is configured depends on the Docker Desktop provisioner and
 version. A standalone kind configuration cannot be assumed to configure the
 Docker Desktop-managed cluster.
 
-No Docker Desktop settings, node port mappings, or cluster provisioning were
-changed for these demos. A cluster reset/recreation could remove other resources
-and requires a separate decision. Retain the contract's NodePort Service while
-coordinating the host configuration with the lead. Until host access is fixed,
-the in-cluster NodePort evidence proves routing but the exact Windows acceptance
-command is still failing. Port-forward remains the verified local HTTP path.
+The provided relay avoids a cluster reset: Docker publishes a local port on a
+separate helper container attached to the existing `kind` network. The helper
+connects to the Kubernetes node's IP and NodePort; kube-proxy then routes traffic
+to ready Pods. No Docker Desktop settings, node port mappings, or cluster
+provisioning were changed. The host acceptance commands now pass while the relay
+is running. This is an explicit local networking aid, not a production ingress.
+Remove the helper after use and rerun its launcher if the node address changes.
 
 ## Image alternatives and private registry access
 
@@ -295,7 +321,8 @@ tested here. Restore the SHA image with `kubectl apply -k k8s/` afterwards.
 | CrashLoopBackOff | Startup error, permission issue, or failed liveness | Inspect `kubectl logs --previous` and events; fix the cause before relaxing probes |
 | Running but not Ready | Readiness path, port, timeout, or app failure | Inspect events, app logs, and probe configuration |
 | Service has no ready endpoints | Selector mismatch or unready Pods | Compare Service selector and Pod labels; inspect EndpointSlices |
-| Windows NodePort connection refused | Node networking does not expose the port on the host | Test node IP and in-cluster NodePort; use port-forward for local HTTP and resolve host exposure before the exact acceptance demo |
+| Windows NodePort connection refused | Docker Desktop kind does not publish the node's port to Windows | Run `k8s/start-nodeport-relay.ps1`; inspect `docker logs request-observer-nodeport-relay`; keep Service as NodePort |
+| Relay launcher reports a name conflict | The helper already exists | Inspect `docker ps -a`; remove `request-observer-nodeport-relay` when appropriate, then rerun the launcher |
 | Local image cannot be pulled | Host and node image stores differ | Make image available to the actual node or use the public SHA image |
 | ConfigMap changed but app did not | Existing container environment is unchanged | Restart Deployment, wait for rollout, check each new Pod |
 | allowed_categories absent from /info | Old application image | Ask app owner to merge enhancement; select and verify its published SHA |
