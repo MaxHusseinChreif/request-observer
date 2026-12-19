@@ -20,6 +20,10 @@
 /terraform/                             @husseinchalhoubb @komayl-dbouk @younes285
 /docs/notes/terraform.md                @husseinchalhoubb @komayl-dbouk @younes285
 /docs/evidence/terraform/               @husseinchalhoubb @komayl-dbouk @younes285
+# Folder placeholders (otherwise only the * fallback = the lead, who cannot approve own PRs)
+/monitoring/README.md                   @husseinchalhoubb @komayl-dbouk @younes285
+/docs/notes/README.md                   @husseinchalhoubb @komayl-dbouk @younes285
+/docs/evidence/README.md                @husseinchalhoubb @komayl-dbouk @younes285
 
 # Member 2 — application & metrics
 /app/                                   @MaxHusseinChreif @husseinchalhoubb
