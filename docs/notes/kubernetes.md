@@ -407,7 +407,7 @@ To remove everything, run `terraform destroy` in `terraform/` after this.
 | Quota admission rejection | Missing resource values or insufficient namespace quota | Inspect ResourceQuota and LimitRange; coordinate with Terraform owner |
 | Dry run says namespace not found | Namespace was only dry-run created | Apply namespace first, then rerun the bundle dry run |
 
-## Ten likely defence questions
+## Ten self-check questions
 
 1. **Why a Deployment?** It manages rollout history and a ReplicaSet, which
    reconciles the desired two Pods. Verify by deleting one Pod and comparing names.

@@ -47,7 +47,7 @@ The workload itself (ConfigMap, Deployment, Service) lives in [`k8s/`](../../k8s
 - **Lock file committed** (`.terraform.lock.hcl`, hashes for Linux, Windows and macOS) so CI and
   every laptop use the exact same provider builds; CI uses `-lockfile=readonly` so it can't drift.
 
-## Terraform vs Ansible (what to say in the defence)
+## Terraform vs Ansible
 
 | | Terraform | Ansible |
 |---|---|---|
@@ -93,7 +93,7 @@ kubectl -n request-observer get pod lr-demo -o jsonpath='{.spec.containers[0].re
 | CI `fmt -check` fails | unformatted `.tf` file | `terraform fmt -recursive` and commit |
 | CI init fails with lock file error | provider version changed without updating the lock | `terraform providers lock -platform=linux_amd64 -platform=windows_amd64 -platform=darwin_arm64 -platform=darwin_amd64` |
 
-## Likely defence questions
+## Self-check questions
 
 1. **Why Terraform for the namespace and not just YAML?** Terraform manages the lifecycle with a
    state and a `plan` diff before any change, reviewable in a PR; the boundary (quota, limits) is
