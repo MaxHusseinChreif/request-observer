@@ -103,10 +103,10 @@ File `monitoring/prometheus/alerts.yml`, group `request-observer`, alert `Observ
 ```yaml
 expr: |
   (
-    sum(rate(observer_http_requests_failed_total[5m]))
-    / sum(rate(observer_http_requests_total[5m]))
+    sum(rate(observer_http_requests_failed_total{route!="/health"}[5m]))
+    / sum(rate(observer_http_requests_total{route!="/health"}[5m]))
   ) > 0.05
-  and sum(rate(observer_http_requests_total[5m])) > 0.1
+  and sum(rate(observer_http_requests_total{route!="/health"}[5m])) > 0.1
 for: 5m
 labels:
   severity: warning
@@ -114,6 +114,13 @@ labels:
 Threshold reasoning: 5% ≈ a 95% success objective; `for: 5m` filters short spikes; the
 `> 0.1 req/s` guard avoids alerting on 1 failure out of 2 requests. Unit test:
 `monitoring/prometheus/tests/alerts_test.yml` (`promtool test rules`).
+
+**`/health` is excluded from all three rates** (and from every dashboard panel). The Compose health
+checks and the Kubernetes probes call it every few seconds: with 2 replicas that alone is about
+0.2 req/s, above the traffic guard, so a handful of user errors would fire the alert, and the health
+200s would dilute the ratio. Found in review of the alert PR (reproduced live: 22 rejected requests
+in 7 minutes fired the old rule); the promtool case `health_checks_do_not_make_a_few_errors_fire`
+keeps it fixed.
 
 ## 6. Ports and runtime
 
