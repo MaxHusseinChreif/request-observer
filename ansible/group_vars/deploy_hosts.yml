@@ -7,5 +7,5 @@ deploy_user_public_key: "{{ lookup('ansible.builtin.env', 'DEPLOY_PUBLIC_KEY') }
 app_dir: /srv/request-observer
 app_image: ghcr.io/maxhusseinchreif/request-observer
 # Full SHA of a commit merged to main. Change it to deploy or roll back a version.
-app_image_tag: "386c7beb304873b555255809c02e71d271e63c2d"
+app_image_tag: "f37f573061d1099ac0db964214b6097786727b35"
 app_allowed_categories: general,web,mobile,api

@@ -1,0 +1,38 @@
+Recorded 2026-12-20 with docker compose --profile observability, 2 app replicas,
+image ghcr.io/maxhusseinchreif/request-observer:f37f573061d1099ac0db964214b6097786727b35, Prometheus v3.17.0.
+Rule: monitoring/prometheus/alerts.yml (ratio > 5% and user traffic > 0.1 req/s, /health excluded, for: 5m).
+
+=== 1. Health checks + 4 rejected requests per minute for 6 minutes: must stay inactive
+13:33:54  t+ 53s  alert=inactive  user traffic=0.005 req/s  error ratio=1.0  (/health=0.071 req/s, excluded)
+13:35:02  t+121s  alert=inactive  user traffic=0.023 req/s  error ratio=1.0  (/health=0.117 req/s, excluded)
+13:36:10  t+189s  alert=inactive  user traffic=0.033 req/s  error ratio=1.0  (/health=0.162 req/s, excluded)
+13:37:18  t+257s  alert=inactive  user traffic=0.05 req/s  error ratio=1.0  (/health=0.196 req/s, excluded)
+13:38:26  t+325s  alert=inactive  user traffic=0.06 req/s  error ratio=1.0  (/health=0.196 req/s, excluded)
+   sent 22 rejected requests: user traffic stays below the 0.1 req/s floor, no alert
+
+=== 2. uv run python scripts/traffic.py --rps 5 --error-ratio 0.2 --duration 540
+13:39:49  t+ 38s  alert=inactive  user traffic=0.567 req/s  error ratio=0.254  (/health=0.193 req/s, excluded)
+13:40:30  t+ 78s  alert=pending   user traffic=1.207 req/s  error ratio=0.213  (/health=0.196 req/s, excluded)
+13:41:10  t+118s  alert=pending   user traffic=1.885 req/s  error ratio=0.194  (/health=0.196 req/s, excluded)
+13:41:50  t+158s  alert=pending   user traffic=2.567 req/s  error ratio=0.2  (/health=0.193 req/s, excluded)
+13:42:30  t+198s  alert=pending   user traffic=3.206 req/s  error ratio=0.197  (/health=0.193 req/s, excluded)
+13:43:10  t+238s  alert=pending   user traffic=3.888 req/s  error ratio=0.193  (/health=0.193 req/s, excluded)
+13:43:50  t+279s  alert=pending   user traffic=4.568 req/s  error ratio=0.193  (/health=0.196 req/s, excluded)
+13:44:31  t+319s  alert=pending   user traffic=5.0 req/s  error ratio=0.19  (/health=0.193 req/s, excluded)
+13:45:11  t+359s  alert=firing    user traffic=5.0 req/s  error ratio=0.187  (/health=0.193 req/s, excluded)
+13:45:51  t+399s  alert=firing    user traffic=5.004 req/s  error ratio=0.191  (/health=0.193 req/s, excluded)
+13:46:31  t+439s  alert=firing    user traffic=5.0 req/s  error ratio=0.187  (/health=0.196 req/s, excluded)
+13:47:11  t+479s  alert=firing    user traffic=5.0 req/s  error ratio=0.187  (/health=0.196 req/s, excluded)
+13:47:51  t+520s  alert=firing    user traffic=5.0 req/s  error ratio=0.189  (/health=0.193 req/s, excluded)
+13:48:31  t+560s  alert=firing    user traffic=4.835 req/s  error ratio=0.191  (/health=0.193 req/s, excluded)
+   traffic.py: 540s: sent=2700 2xx=2191 4xx=509 5xx=0 connection_errors=0
+   GET /api/v1/alerts -> {"labels": {"alertname": "ObserverHighErrorRate", "severity": "warning"}, "state": "firing", "activeAt": "2026-12-20T11:39:45.062872786Z", "annotations": {"description": "Error ratio is 19.09% (status >= 400).", "summary": "More than 5% of requests failed over the last 5 minutes"}}
+
+=== 3. Traffic stopped: the alert resolves once the 5-minute window drops below 5%
+13:49:44  t+ 68s  alert=firing    user traffic=3.653 req/s  error ratio=0.186  (/health=0.196 req/s, excluded)
+13:50:54  t+138s  alert=firing    user traffic=2.337 req/s  error ratio=0.198  (/health=0.193 req/s, excluded)
+13:52:04  t+208s  alert=firing    user traffic=1.151 req/s  error ratio=0.186  (/health=0.196 req/s, excluded)
+13:53:14  t+278s  alert=firing    user traffic=0.0 req/s  error ratio=nan  (/health=0.196 req/s, excluded)
+   the script's next check, seconds later, found no ObserverHighErrorRate alert: resolved (the user
+   traffic in the 5-minute window reached 0, so the expression returns nothing and the alert clears)
+13:56:01  GET /api/v1/alerts -> []  (still resolved; /health checks alone never bring it back)
