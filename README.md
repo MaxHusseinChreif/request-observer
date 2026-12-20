@@ -35,7 +35,7 @@ dashboard and an alert.
 | Mostafa Younes | [@younes285](https://github.com/younes285) | Kubernetes workload and its demonstrations | [#7](https://github.com/MaxHusseinChreif/request-observer/pull/7) manifests, [#8](https://github.com/MaxHusseinChreif/request-observer/pull/8) runbook, [#13](https://github.com/MaxHusseinChreif/request-observer/pull/13) + [#14](https://github.com/MaxHusseinChreif/request-observer/pull/14) category demo |
 
 Contribution summary from Git history on `main` (2026-12-20, commits excluding merge commits and
-the starter kit): Hussein Chreif 13, Hussein Chalhoub 10, Komayl Dbouk 8, Mostafa Younes 4. Every
+the starter kit): Hussein Chreif 27, Hussein Chalhoub 10, Komayl Dbouk 8, Mostafa Younes 4. Every
 change reached `main` through a reviewed pull request; the lead reviewed every teammate pull request
 (review reports with locally re-run commands), and teammates reviewed the lead's pull requests.
 Live view: [Insights → Contributors](https://github.com/MaxHusseinChreif/request-observer/graphs/contributors) and
@@ -71,19 +71,22 @@ Workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml), stages chained
 |---|---|---|---|
 | quality | `quality` | `ruff format --check`, `ruff check`, `mypy app` | every pull request and push to `main` |
 | quality | `quality-terraform` | `terraform fmt -check`, `init -backend=false -lockfile=readonly`, `validate` | every pull request and push to `main` |
-| test | `test` | `pytest` with coverage, report uploaded as an artifact | after both quality jobs |
+| quality | `quality-k8s` | `kubectl kustomize k8s/`, `kubeconform -strict` schema check, image must be pinned to a full SHA | every pull request and push to `main` |
+| quality | `quality-ansible` | `ansible-lint` (production profile), `ansible-playbook --syntax-check` | every pull request and push to `main` |
+| quality | `quality-monitoring` | `docker compose config` (with and without `observability`), `promtool check config`, `promtool test rules`, dashboard JSON check | every pull request and push to `main` |
+| test | `test` | `pytest` with coverage, report uploaded as an artifact | after all five quality jobs |
 | build | `build` | Docker build with `APP_VERSION=<SHA>`, container smoke test on `/health` | after `test` |
 | publish | `publish` | push `ghcr.io/maxhusseinchreif/request-observer:<full commit SHA>` | only on push to `main`, after a merge |
 
 Evidence:
-- Successful run on `main`, all stages including publish:
-  [run 50618972722](https://github.com/MaxHusseinChreif/request-observer/actions/runs/50618972722) (commit `08c0d1a`).
+- Successful run on `main`, all eight jobs including publish:
+  [run 50656642123](https://github.com/MaxHusseinChreif/request-observer/actions/runs/50656642123) (commit `dbddc5d`).
 - **Failed check example**: pull request [#19](https://github.com/MaxHusseinChreif/request-observer/pull/19) introduces a lint
   error on purpose. `quality` fails, `test` and `build` never run, and the merge is blocked. Output
   in [`evidence.md`](evidence.md#ci-failed-check-example).
 - Real failure on `main`: the very first publish failed with a registry `unknown blob` error
   ([run 50521271546, attempt 1](https://github.com/MaxHusseinChreif/request-observer/actions/runs/50521271546/attempts/1)); re-running the job
-  succeeded. [#15](https://github.com/MaxHusseinChreif/request-observer/pull/15) adds a retry around the push.
+  succeeded. Since [#15](https://github.com/MaxHusseinChreif/request-observer/pull/15), `publish` retries `docker push` three times with a growing wait.
 
 ## Containerization & delivery
 
@@ -91,7 +94,7 @@ Evidence:
   (`uv sync --frozen`), Python 3.12 slim runtime, non-root user (uid 10001), `HEALTHCHECK` on
   `/health`, commit SHA baked in as `APP_VERSION` and as an OCI label.
 - Published image: `ghcr.io/maxhusseinchreif/request-observer:<full commit SHA>`, public package,
-  no `latest`. Latest `main`: `ghcr.io/maxhusseinchreif/request-observer:08c0d1aa0adcbfee825a33d8a4b02a04d2479a11`.
+  no `latest`. Latest `main`: `ghcr.io/maxhusseinchreif/request-observer:dbddc5d74412680852ed4254338e4ef5d67e38fb`.
 - [`compose.yaml`](compose.yaml): the app behind Nginx; only Nginx publishes a port (8080), the app
   can be scaled (`--scale app=2`), `/metrics` is blocked at the proxy. Health check through the
   proxy: [`docs/evidence/compose/02-health-through-nginx.txt`](docs/evidence/compose/02-health-through-nginx.txt).

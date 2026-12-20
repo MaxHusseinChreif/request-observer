@@ -5,9 +5,9 @@ One place to find the proof for each deliverable. Command outputs and screenshot
 
 | Deliverable | Evidence | Owner |
 |---|---|---|
-| CI pipeline, green run with every stage | [run 50618972722](https://github.com/MaxHusseinChreif/request-observer/actions/runs/50618972722) on `main` (quality, quality-terraform, test, build, publish) | Hussein Chreif |
+| CI pipeline, green run with every stage | [run 50656642123](https://github.com/MaxHusseinChreif/request-observer/actions/runs/50656642123) on `main` (quality, quality-terraform, quality-k8s, quality-ansible, quality-monitoring, test, build, publish) | Hussein Chreif |
 | CI failed check example (merge blocked) | [below](#ci-failed-check-example) | Hussein Chreif |
-| Registry image tagged with the commit SHA | `ghcr.io/maxhusseinchreif/request-observer:08c0d1aa0adcbfee825a33d8a4b02a04d2479a11`, [package page](https://github.com/MaxHusseinChreif/request-observer/pkgs/container/request-observer) | Hussein Chreif |
+| Registry image tagged with the commit SHA | `ghcr.io/maxhusseinchreif/request-observer:dbddc5d74412680852ed4254338e4ef5d67e38fb`, [package page](https://github.com/MaxHusseinChreif/request-observer/pkgs/container/request-observer) | Hussein Chreif |
 | Application enhancement and tests | [pytest + coverage](docs/evidence/app/01-pytest-coverage.txt), [category requests](docs/evidence/app/02-category-requests.txt), [`/metrics`](docs/evidence/app/03-metrics-endpoint.txt) | Hussein Chalhoub |
 | Compose runtime, health check through Nginx | [compose ps](docs/evidence/compose/01-compose-ps.txt), [health through Nginx](docs/evidence/compose/02-health-through-nginx.txt), [`/metrics` blocked](docs/evidence/compose/03-metrics-blocked.txt), [two replicas](docs/evidence/compose/04-scale-two-instances.txt) | Komayl Dbouk |
 | Prometheus targets and Grafana dashboard with traffic | [targets](docs/evidence/grafana/01-prometheus-targets.png), [dashboard](docs/evidence/grafana/02-grafana-dashboard.png), [how to read them](docs/evidence/grafana/README.md) | Komayl Dbouk |
@@ -48,5 +48,5 @@ required check failed.
 The first publish after the bootstrap merge failed with a registry error while GHCR created the
 package ([run 50521271546, attempt 1](https://github.com/MaxHusseinChreif/request-observer/actions/runs/50521271546/attempts/1),
 job `publish`: `unknown blob`). The other jobs had passed, so only the failed job was re-run, and it
-succeeded. Pull request [#15](https://github.com/MaxHusseinChreif/request-observer/pull/15) makes the publish step retry `docker push` three times with a
-growing wait.
+succeeded. Pull request [#15](https://github.com/MaxHusseinChreif/request-observer/pull/15), merged since, makes the publish step retry `docker push` three
+times with a growing wait.
