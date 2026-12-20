@@ -35,7 +35,7 @@ dashboard and an alert.
 | Mostafa Younes | [@younes285](https://github.com/younes285) | Kubernetes workload and its demonstrations | [#7](https://github.com/MaxHusseinChreif/request-observer/pull/7) manifests, [#8](https://github.com/MaxHusseinChreif/request-observer/pull/8) runbook, [#13](https://github.com/MaxHusseinChreif/request-observer/pull/13) + [#14](https://github.com/MaxHusseinChreif/request-observer/pull/14) category demo |
 
 Contribution summary from Git history on `main` (2026-12-20, commits excluding merge commits and
-the starter kit): Hussein Chreif 27, Hussein Chalhoub 10, Komayl Dbouk 8, Mostafa Younes 4. Every
+the starter kit): Hussein Chreif 30, Hussein Chalhoub 10, Komayl Dbouk 8, Mostafa Younes 4. Every
 change reached `main` through a reviewed pull request; the lead reviewed every teammate pull request
 (review reports with locally re-run commands), and teammates reviewed the lead's pull requests.
 Live view: [Insights → Contributors](https://github.com/MaxHusseinChreif/request-observer/graphs/contributors) and

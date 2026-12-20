@@ -1,0 +1,124 @@
+Kubernetes image bump 4f5a4bb -> f37f573 (the commit Compose and Ansible also deploy)
+Recorded 2026-12-20 on Windows 11, Windows PowerShell 5.1, Docker Desktop kind mode,
+context docker-desktop, node desktop-control-plane (v1.36.1).
+Before: Deployment request-observer ran ghcr.io/maxhusseinchreif/request-observer:4f5a4bb..., 2/2 ready.
+
+=== 1. Render and schema-check the bundle (20:36:00) ===
+kind: Namespace
+kind: ConfigMap
+kind: Service
+kind: Deployment
+        image: ghcr.io/maxhusseinchreif/request-observer:f37f573061d1099ac0db964214b6097786727b35
+Summary: 4 resources found parsing stdin - Valid: 4, Invalid: 0, Errors: 0, Skipped: 0
+
+=== 2. Image import into the node: first attempt FAILED (20:36:11) ===
+PS> docker save $image | docker exec -i desktop-control-plane ctr -n k8s.io images import -
+ctr: archive/tar: invalid tar header
+Cause: Windows PowerShell 5.1 passes data between native commands as text, which corrupts
+the binary tar stream. Fix: write the tar to a file first (section 4).
+
+=== 3. Apply while the node still lacked the image (20:36:57) ===
+namespace/request-observer unchanged (server dry run)
+configmap/request-observer-config unchanged (server dry run)
+service/request-observer unchanged (server dry run)
+deployment.apps/request-observer configured (server dry run)
+namespace/request-observer unchanged
+configmap/request-observer-config unchanged
+service/request-observer unchanged
+deployment.apps/request-observer configured
+Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
+error: timed out waiting for the condition   (rollout status, 180s)
+NAME                                    READY   STATUS              RESTARTS   AGE     IP            NODE                    NOMINATED NODE   READINESS GATES
+pod/request-observer-558685f4bf-bgzpl   1/1     Running             0          7h22m   10.244.0.23   desktop-control-plane   <none>           <none>
+pod/request-observer-558685f4bf-gbjr8   1/1     Running             0          7h22m   10.244.0.22   desktop-control-plane   <none>           <none>
+pod/request-observer-758bddcf69-nv8qn   0/1     ContainerCreating   0          3m1s    <none>        desktop-control-plane   <none>           <none>
+The new Pod was pulling from the registry: the node's registry mirror failed after 30s
+(containerd: "trying next host ... registry-mirror:1273"), then the direct GHCR download ran at
+about 50 KB/s (ctr content active: 11.53MB -> 12.58MB in 20s). The two old Pods kept serving
+the whole time: maxUnavailable 0 means the old ReplicaSet is not scaled down until a new Pod is ready.
+
+=== 4. Import through a file (20:40:28) ===
+PS> docker save -o $tar $image
+PS> docker cp $tar desktop-control-plane:/request-observer-image.tar
+PS> docker exec desktop-control-plane ctr -n k8s.io images import /request-observer-image.tar
+application/vnd.oci.image.manifest.v1+json sha256:10022d604535c24c358b9e70fd6f62b0a402c80d9fd553970f6c001ed485f47f
+Importing	elapsed: 4.2 s
+PS> docker exec desktop-control-plane crictl images | Select-String request-observer
+ghcr.io/maxhusseinchreif/request-observer   f37f573061d1099ac0db964214b6097786727b35   ef6e2ef420606   166MB
+(A first copy to /tmp failed with "no such file or directory": /tmp is a separate mount inside
+the node, so ctr cannot see a file that docker cp wrote there.)
+
+=== 5. Unblock the rollout (20:43:44 - 20:49:18) ===
+The kubelet pulls one image at a time, so a replacement Pod still queued behind the slow pull.
+PS> docker exec desktop-control-plane systemctl restart kubelet      (running containers keep running)
+deployment "request-observer" successfully rolled out                 (15 s after the restart)
+Lesson: import the image BEFORE kubectl apply, so no registry pull starts at all.
+
+=== Workload after the rollout  (2026-12-20 20:49:36 +02:00) ===
+NAME                               READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                                                               SELECTOR
+deployment.apps/request-observer   2/2     2            2           21h   app          ghcr.io/maxhusseinchreif/request-observer:f37f573061d1099ac0db964214b6097786727b35   app.kubernetes.io/name=request-observer
+NAME                                    READY   STATUS    RESTARTS   AGE     IP            NODE                    NOMINATED NODE   READINESS GATES
+pod/request-observer-758bddcf69-kn7dm   1/1     Running   0          24s     10.244.0.26   desktop-control-plane   <none>           <none>
+pod/request-observer-758bddcf69-tw9pn   1/1     Running   0          5m52s   10.244.0.25   desktop-control-plane   <none>           <none>
+POD                                 READY   RESTARTS   IMAGE_ID
+request-observer-758bddcf69-kn7dm   true    0          ghcr.io/maxhusseinchreif/request-observer@sha256:10082a91605ed59d42aa38efe6c2903d2328d856af86dd7d3f8f06a231d1355e
+request-observer-758bddcf69-tw9pn   true    0          ghcr.io/maxhusseinchreif/request-observer@sha256:10082a91605ed59d42aa38efe6c2903d2328d856af86dd7d3f8f06a231d1355e
+Node image store:
+ghcr.io/maxhusseinchreif/request-observer                 f37f573061d1099ac0db964214b6097786727b35   ef6e2ef420606       166MB
+
+=== Through the Service right after the rollout  (2026-12-20 20:49:37 +02:00) ===
+GET /info -> version=f37f573061d1099ac0db964214b6097786727b35 environment=kubernetes allowed_categories=general,web,mobile,api
+20 x POST /requests {category: api} with Invoke-RestMethod -> all served by request-observer-758bddcf69-tw9pn (one reused connection)
+POST /requests {category: desktop} -> HTTP 422 (not in ALLOWED_CATEGORIES)
+
+=== In-cluster /metrics on each Pod (new in this image)  (2026-12-20 20:49:39 +02:00) ===
+-- request-observer-758bddcf69-kn7dm
+-- request-observer-758bddcf69-tw9pn
+observer_http_requests_failed_total{method="POST",route="/requests",status="422"} 1.0
+observer_category_requests_total{category="api"} 20.0
+
+=== Clean up the workload, keep the Namespace (Terraform owns it)  (2026-12-20 20:49:42 +02:00) ===
+request-observer-nodeport-relay
+deployment.apps "request-observer" deleted from request-observer namespace
+service "request-observer" deleted from request-observer namespace
+configmap "request-observer-config" deleted from request-observer namespace
+pod/request-observer-758bddcf69-kn7dm condition met
+pod/request-observer-758bddcf69-tw9pn condition met
+NAME                         DATA   AGE
+configmap/kube-root-ca.crt   1      22h
+NAME                       REQUEST                                                                                  LIMIT                                   AGE
+resourcequota/team-quota   configmaps: 1/10, pods: 0/10, requests.cpu: 0/1, requests.memory: 0/1Gi, services: 0/5   limits.cpu: 0/2, limits.memory: 0/2Gi   22h
+NAME                     CREATED AT
+limitrange/team-limits   2026-12-19T19:51:39Z
+NAME               STATUS   AGE
+request-observer   Active   22h
+
+=== Bring the workload back (image already on the node: no pull)  (2026-12-20 20:49:43 +02:00) ===
+namespace/request-observer unchanged
+configmap/request-observer-config created
+service/request-observer created
+deployment.apps/request-observer created
+Waiting for deployment "request-observer" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "request-observer" rollout to finish: 1 of 2 updated replicas are available...
+deployment "request-observer" successfully rolled out
+NAME                                READY   STATUS    RESTARTS   AGE   IP            NODE                    NOMINATED NODE   READINESS GATES
+request-observer-5dbcbf6c4d-mg97z   1/1     Running   0          7s    10.244.0.27   desktop-control-plane   <none>           <none>
+request-observer-5dbcbf6c4d-qgpfs   1/1     Running   0          6s    10.244.0.28   desktop-control-plane   <none>           <none>
+
+=== Terraform still sees no drift  (2026-12-20 20:49:50 +02:00) ===
+No changes. Your infrastructure matches the configuration.
+and found no differences, so no changes are needed.
+terraform plan -detailed-exitcode: 0 (0 = no changes)
+
+=== Service load balancing, one new TCP connection per request  (2026-12-20 20:51:58 +02:00) ===
+PS> 1..20 | % { curl.exe -s -X POST http://localhost:30080/requests -H 'Content-Type: application/json' -d '{"category":"web"}' }
+served_by counts:
+  request-observer-5dbcbf6c4d-qgpfs: 9
+  request-observer-5dbcbf6c4d-mg97z: 11
+last response per Pod (each Pod keeps its own in-memory counter):
+  request-observer-5dbcbf6c4d-qgpfs: count=9 category=web category_count=9
+  request-observer-5dbcbf6c4d-mg97z: count=11 category=web category_count=11
+GET /info -> {"service":"request-observer","version":"f37f573061d1099ac0db964214b6097786727b35","environment":"kubernetes","instance":"request-observer-5dbcbf6c4d-mg97z","allowed_categories":["general","web","mobile","api"]}
+(after the clean-up and re-apply above)
+(A single PowerShell session reuses one TCP connection, and the Service balances per connection;
+ with Invoke-RestMethod all 20 requests reached one Pod. curl.exe opens a new connection each time.)

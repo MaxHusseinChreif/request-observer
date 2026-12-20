@@ -9,4 +9,4 @@ resources:
 images:
   - name: request-observer
     newName: ghcr.io/maxhusseinchreif/request-observer
-    newTag: "4f5a4bb080526e53585557e7edd05df44cc4a329"
+    newTag: "f37f573061d1099ac0db964214b6097786727b35"

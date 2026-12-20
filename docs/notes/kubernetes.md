@@ -10,13 +10,14 @@ were refreshed on 2026-12-20; the optional probe-failure experiments were record
 on 2026-12-19.
 
 The deployed image is
-`ghcr.io/maxhusseinchreif/request-observer:4f5a4bb080526e53585557e7edd05df44cc4a329`.
-Main CI run 50554677701 successfully built, tested and published this revision.
-The image was successfully pulled before pinning it. It includes the category
-enhancement merged in PR #10, including `/info.allowed_categories` and validation
-against `ALLOWED_CATEGORIES`. The application `/metrics` endpoint is still a
-separate application-owner deliverable; it is not needed for these Kubernetes
-demonstrations.
+`ghcr.io/maxhusseinchreif/request-observer:f37f573061d1099ac0db964214b6097786727b35`,
+the same commit that Compose and Ansible deploy. Main CI run 50615123240 built,
+tested and published it. It includes the category enhancement (PR #10), the
+Prometheus metrics on `/metrics` (PR #12) and the alert rule (PR #11). The rollout
+from the previous pin `4f5a4bb` is recorded in
+[image f37f573 rollout](../evidence/k8s/12-image-f37f573-rollout.txt). The earlier
+evidence files below were recorded with `4f5a4bb`; the Kubernetes behaviour they
+show did not change.
 
 The final [image/API verification](../evidence/k8s/10-category-image-verification.txt)
 checks both replicas under concurrent NodePort requests after restoring the
@@ -85,7 +86,7 @@ target `docker-desktop` to avoid changing another cluster.
 ```powershell
 kubectl config current-context
 kubectl --context docker-desktop get nodes
-docker pull ghcr.io/maxhusseinchreif/request-observer:4f5a4bb080526e53585557e7edd05df44cc4a329
+docker pull ghcr.io/maxhusseinchreif/request-observer:f37f573061d1099ac0db964214b6097786727b35
 docker pull ghcr.io/yannh/kubeconform:v0.8.0
 kubectl kustomize k8s/
 docker run --rm -v "${PWD}/k8s:/k8s" ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary -ignore-filename-pattern kustomization.yaml /k8s
@@ -98,6 +99,37 @@ kubectl --context docker-desktop -n request-observer rollout status deployment/r
 ```
 
 Real output: [apply and rollout](../evidence/k8s/01-apply-and-rollout.txt).
+
+### Fallback when the node pulls the image too slowly
+
+The kind node keeps its own image store, separate from the host's Docker. On
+2026-12-20 a new Pod waited minutes in `ContainerCreating` while the node pulled
+from GHCR at about 50 KB/s. Copy the image the host already pulled into the node
+**before** `kubectl apply`; the tag stays the same, so the Deployment does not change:
+
+```powershell
+$image = "ghcr.io/maxhusseinchreif/request-observer:f37f573061d1099ac0db964214b6097786727b35"
+$tar = Join-Path $env:TEMP "request-observer-image.tar"
+docker save -o $tar $image
+docker cp $tar desktop-control-plane:/request-observer-image.tar
+docker exec desktop-control-plane ctr -n k8s.io images import /request-observer-image.tar
+docker exec desktop-control-plane rm /request-observer-image.tar
+Remove-Item $tar
+docker exec desktop-control-plane crictl images | Select-String request-observer
+```
+
+`imagePullPolicy` is `IfNotPresent`, so the kubelet uses the imported image. Three
+things we learned, all in [image f37f573 rollout](../evidence/k8s/12-image-f37f573-rollout.txt):
+
+- Do not pipe `docker save` into `docker exec`: Windows PowerShell 5.1 passes the
+  stream as text and `ctr` reports `invalid tar header`.
+- Do not copy into `/tmp` on the node: it is a separate mount, `ctr` cannot see the file.
+- If a registry pull has already started, the kubelet keeps it and pulls one image
+  at a time, so later Pods wait behind it. The old Pods keep serving meanwhile
+  (`maxUnavailable: 0`). On this local cluster,
+  `docker exec desktop-control-plane systemctl restart kubelet` cancels the pull
+  without stopping running containers, and the rollout then finishes from the
+  imported image.
 
 ## Demo 1: two running Pods
 
@@ -338,9 +370,26 @@ kubectl --context docker-desktop -n request-observer set image deployment/reques
 
 This is conditional on the Kubernetes node having access to that image. Docker
 Desktop's `kind` nodes can have a separate image store: building on the host is
-not proof that the node can use the image. Import it using the provisioner's
-supported mechanism or keep using GHCR. The local-image alternative was not
-tested here. Restore the SHA image with `kubectl apply -k k8s/` afterwards.
+not proof that the node can use the image. Import it with the `ctr` command in
+[the fallback above](#fallback-when-the-node-pulls-the-image-too-slowly) or keep
+using GHCR. The local-image alternative was not tested here. Restore the SHA image
+with `kubectl apply -k k8s/` afterwards.
+
+## Clean up without deleting the Namespace
+
+`kubectl delete -k k8s/` would also delete the Namespace, because `k8s/` declares
+it, and with it the Terraform-managed ResourceQuota and LimitRange. Remove only
+the workload by its label, and leave the Namespace to Terraform:
+
+```powershell
+docker rm -f request-observer-nodeport-relay
+kubectl --context docker-desktop -n request-observer delete deployment,service,configmap -l app.kubernetes.io/name=request-observer
+kubectl --context docker-desktop -n request-observer get all,cm,quota,limitrange
+```
+
+Pods, the ReplicaSet and the Service go away; `resourcequota/team-quota` and
+`limitrange/team-limits` stay. `kubectl apply -k k8s/` brings the workload back.
+To remove everything, run `terraform destroy` in `terraform/` after this.
 
 ## Troubleshooting
 
