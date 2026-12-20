@@ -2,7 +2,7 @@
 
 Owner: Hussein Chreif (@MaxHusseinChreif). Declares the namespace `request-observer`, a
 `ResourceQuota` and a `LimitRange` with the `hashicorp/kubernetes` provider (OpenTofu-compatible).
-Details, trade-offs and defence notes: [`docs/notes/terraform.md`](../docs/notes/terraform.md).
+Details, trade-offs and self-check questions: [`docs/notes/terraform.md`](../docs/notes/terraform.md).
 
 ```powershell
 cd terraform
