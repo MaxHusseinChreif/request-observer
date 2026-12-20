@@ -1,4 +1,5 @@
 # CI pipeline: quality -> test -> build -> publish
+# Stage 1 runs five quality jobs in parallel: app code, Terraform, Kubernetes, Ansible, monitoring.
 # GitHub Actions has no "stages" keyword: each stage is a job, and `needs:` chains them,
 # so a job only starts when the previous one succeeded (a failure skips everything after it).
 name: CI
@@ -82,10 +83,104 @@ jobs:
             echo "\`terraform fmt -check\`, \`terraform init -backend=false\`, \`terraform validate\`: passed"
           } >> "$GITHUB_STEP_SUMMARY"
 
+  # Stage 1 (quality), parallel job: Kubernetes manifests in k8s/.
+  # Renders the Kustomize bundle exactly as `kubectl apply -k` would, then validates every
+  # object against the Kubernetes API schemas. No cluster needed.
+  quality-k8s:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Render the bundle (kubectl kustomize)
+        run: |
+          kubectl version --client
+          kubectl kustomize k8s/ > rendered.yaml
+          grep -E '^kind:' rendered.yaml
+
+      - name: Schema validation (kubeconform -strict)
+        run: |
+          docker run --rm -i ghcr.io/yannh/kubeconform:v0.8.0 \
+            -strict -summary -kubernetes-version 1.36.1 < rendered.yaml
+
+      - name: Image must be the GHCR image pinned to a full commit SHA (never latest)
+        run: |
+          grep -E 'image: ghcr\.io/maxhusseinchreif/request-observer:[0-9a-f]{40}$' rendered.yaml
+
+  # Stage 1 (quality), parallel job: Ansible playbook and roles in ansible/.
+  quality-ansible:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up uv and Python 3.13 (ansible-core 2.22 needs it)
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned Ansible tools
+        run: |
+          uv venv --python 3.13 "$RUNNER_TEMP/ansible-venv"
+          uv pip install --python "$RUNNER_TEMP/ansible-venv" ansible-core==2.22.1 ansible-lint==26.11.1
+          echo "$RUNNER_TEMP/ansible-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Install pinned collections (ansible/requirements.yml)
+        run: ansible-galaxy collection install -r ansible/requirements.yml
+
+      - name: Lint (ansible-lint, production profile)
+        run: ansible-lint -c ansible/.ansible-lint ansible/
+
+      - name: Syntax check (ansible-playbook --syntax-check)
+        run: ansible-playbook -i ansible/inventory.example.yml ansible/site.yml --syntax-check
+
+  # Stage 1 (quality), parallel job: Compose file, Prometheus config, alert rules and the
+  # Grafana dashboard. Alert rules and their unit tests are picked up as soon as they exist.
+  quality-monitoring:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PROMETHEUS_IMAGE: prom/prometheus:v3.17.0 # same version as compose.yaml
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compose file is valid (with and without the observability profile)
+        run: |
+          docker compose config --quiet
+          docker compose --profile observability config --quiet
+
+      - name: Prometheus config and rule files (promtool check config)
+        run: |
+          docker run --rm -v "$PWD/monitoring/prometheus:/etc/prometheus:ro" \
+            --entrypoint promtool "$PROMETHEUS_IMAGE" check config /etc/prometheus/prometheus.yml
+
+      - name: Alert rule unit tests (promtool test rules), when present
+        run: |
+          shopt -s nullglob
+          tests=(monitoring/prometheus/tests/*.yml)
+          if [ ${#tests[@]} -eq 0 ]; then
+            echo "No rule tests yet (monitoring/prometheus/tests/*.yml)"
+            exit 0
+          fi
+          docker run --rm -v "$PWD/monitoring/prometheus:/etc/prometheus:ro" -w /etc/prometheus \
+            --entrypoint promtool "$PROMETHEUS_IMAGE" test rules "${tests[@]#monitoring/prometheus/}"
+
+      - name: Grafana dashboard is valid JSON and uses the provisioned datasource
+        run: |
+          python3 - <<'EOF'
+          import json, re
+          dash = json.load(open("monitoring/grafana/dashboards/request-observer.json"))
+          ds = open("monitoring/grafana/provisioning/datasources/prometheus.yml").read()
+          uid = re.search(r"^\s*uid:\s*(\S+)", ds, re.M).group(1)
+          used = {p["datasource"]["uid"] for p in dash["panels"] if "datasource" in p}
+          assert used == {uid}, f"panels use {used}, provisioned uid is {uid}"
+          print(f"{len(dash['panels'])} panels, datasource uid '{uid}': OK")
+          EOF
+
   # ---------------------------------------------------------------- stage 2
   test:
     # Waits for every quality job, so the stage order quality -> test is kept.
-    needs: [quality, quality-terraform]
+    needs: [quality, quality-terraform, quality-k8s, quality-ansible, quality-monitoring]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -208,8 +303,17 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Push immutable commit-SHA tag
-        run: docker push "$IMAGE:$GITHUB_SHA"
+      # Retried: the very first push to a new GHCR package once failed with "unknown blob".
+      - name: Push immutable commit-SHA tag (3 attempts)
+        run: |
+          for attempt in 1 2 3; do
+            if docker push "$IMAGE:$GITHUB_SHA"; then
+              exit 0
+            fi
+            echo "Push attempt $attempt failed, retrying in $((attempt * 10))s" >&2
+            sleep $((attempt * 10))
+          done
+          exit 1
 
       - name: Write publish summary
         run: |
