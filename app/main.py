@@ -3,13 +3,16 @@
 import socket
 import threading
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from app import categories
 from app.categories import CategoryIn
 from app.config import get_allowed_categories, get_environment, get_version
+from app.metrics import CATEGORY_REQUESTS, REGISTRY, ObserverMetricsMiddleware
 
 app = FastAPI(title="Request Observer")
+app.add_middleware(ObserverMetricsMiddleware)
 
 # Process-local counter. Deliberately local to this running instance.
 _counter = 0
@@ -59,6 +62,7 @@ def register_request(body: CategoryIn | None = None) -> dict:
         _counter += 1
         count = _counter
     category_count = categories.record(category)
+    CATEGORY_REQUESTS.labels(category=category).inc()
     return {
         "count": count,
         "served_by": get_hostname(),
@@ -78,3 +82,8 @@ def stats() -> dict:
         "environment": get_environment(),
         "by_category": categories.snapshot(),
     }
+
+
+@app.get("/metrics")
+def metrics() -> Response:
+    return Response(generate_latest(REGISTRY), media_type=CONTENT_TYPE_LATEST)

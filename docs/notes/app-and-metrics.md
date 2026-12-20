@@ -74,7 +74,60 @@ The stats count should be 2, with one request in each accepted category.
 10. **How does this change fit CI?** A feature branch PR runs quality, test, and build before review;
     inspect each check and keep the immutable image publish step for merged `main`.
 
-Metrics and alert decisions, demo steps, and troubleshooting will be added with those deliverables.
+11. **Why use a dedicated Prometheus registry?** It isolates these four metrics from library
+    defaults and lets tests inspect the exact samples; check `/metrics` for the four families.
+12. **Why use route templates for labels?** Raw paths create a new time series for each typo or
+    identifier, which can exhaust memory; request an unknown URL and look for `route="unmatched"`.
+13. **Why skip `/metrics` in middleware?** A scrape should not inflate the app's traffic or error
+    ratio; compare the request counter before and after a scrape.
+14. **How are 422 errors represented?** They increment both HTTP requests and failed requests,
+    with `status="422"`; send an unallowed category and inspect the two counters.
+15. **Why use counter deltas in tests?** Prometheus counters are process-wide and keep growing;
+    compare samples before and after one request rather than assuming a starting value of zero.
+
+## Prometheus metrics
+
+`/metrics` exposes four metric families from a dedicated registry: HTTP request count, request
+duration, failed request count, and accepted category count. The two HTTP counters carry method,
+route template, and status labels; the histogram carries method and route template. The histogram
+buckets are fixed by the contract. These dimensions let us calculate total traffic, latency, and
+error ratio without creating a separate series for each raw URL. Unknown URLs use `unmatched`.
+
+The middleware skips `/metrics`, starts a monotonic timer before calling the app, and records the
+status and elapsed time afterward. It counts every response with status at least 400 as failed.
+For an unhandled exception it records status 500 as failed and re-raises, allowing the server's
+normal error handling to continue. Only an accepted `POST /requests` increments the category
+metric. Each process exports its own counters, and Prometheus combines instances with `sum(rate())`.
+
+### Metrics demo
+
+```powershell
+uv sync --frozen
+uv run ruff format --check .
+uv run ruff check .
+uv run mypy app scripts
+uv run pytest --cov=app --cov-report=term-missing
+docker build -t request-observer:local .
+docker run --rm -d -p 8000:8000 --name ro request-observer:local
+curl.exe -s -X POST http://localhost:8000/requests
+curl.exe -s http://localhost:8000/metrics | Select-String observer_
+docker stop ro
+```
+
+To generate a controlled error ratio through Nginx, run
+`uv run python scripts/traffic.py --base-url http://localhost:8080 --rps 5 --error-ratio 0.3 --duration 900`.
+It prints 2xx, 4xx, 5xx, and connection-error totals every ten seconds and at the end. Stop it
+with Ctrl+C. An unallowed category supplies the 422 responses; if configuration changes to allow
+that category, the error ratio will fall and the alert will not fire.
+
+### Metrics troubleshooting
+
+| Symptom | Likely cause | Check and fix |
+|---|---|---|
+| `/metrics` returns 404 | Running an image built before the metrics PR | Rebuild and redeploy the new image digest |
+| No HTTP counter samples | No app request has created labeled samples yet | Send a request to `/health` or `/requests`, then scrape again |
+| Unknown URLs create many series | Raw URL used as a label | Check the `unmatched` label in the middleware and tests |
+| Error ratio stays at zero during the demo | The error category became allowed or Prometheus misses the app | Check `/info`, send a 422 request, then inspect Prometheus targets |
 
 ## Error-rate alert
 
