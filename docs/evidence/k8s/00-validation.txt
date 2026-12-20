@@ -1,4 +1,5 @@
-﻿Kubernetes rendering and validation, 2026-12-19
+2026-12-20: final validation of category-enabled Kubernetes workload
+ghcr.io/maxhusseinchreif/request-observer@sha256:c231469eb69f083a387bd8da0746848d6690556bdbbf4db525744f5b1b8b198e
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -66,7 +67,7 @@ spec:
       - envFrom:
         - configMapRef:
             name: request-observer-config
-        image: ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9
+        image: ghcr.io/maxhusseinchreif/request-observer:4f5a4bb080526e53585557e7edd05df44cc4a329
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
@@ -107,23 +108,29 @@ namespace/request-observer unchanged (server dry run)
 configmap/request-observer-config unchanged (server dry run)
 service/request-observer unchanged (server dry run)
 deployment.apps/request-observer unchanged (server dry run)
+v0.8.0: Pulling from yannh/kubeconform
+Digest: sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e
+Status: Image is up to date for ghcr.io/yannh/kubeconform:v0.8.0
+ghcr.io/yannh/kubeconform:v0.8.0
 Summary: 4 resources found in 4 files - Valid: 4, Invalid: 0, Errors: 0, Skipped: 0
-NAME                               READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                                                                               SELECTOR
-deployment.apps/request-observer   2/2     2            2           9m17s   app          ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9   app.kubernetes.io/name=request-observer
+NAME                               READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                                                               SELECTOR
+deployment.apps/request-observer   2/2     2            2           13m   app          ghcr.io/maxhusseinchreif/request-observer:4f5a4bb080526e53585557e7edd05df44cc4a329   app.kubernetes.io/name=request-observer
 
 NAME                                          DESIRED   CURRENT   READY   AGE     CONTAINERS   IMAGES                                                                               SELECTOR
-replicaset.apps/request-observer-68cb5f6fd8   0         0         0       9m17s   app          ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9   app.kubernetes.io/name=request-observer,pod-template-hash=68cb5f6fd8
-replicaset.apps/request-observer-6946fc5cc8   2         2         2       2m50s   app          ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9   app.kubernetes.io/name=request-observer,pod-template-hash=6946fc5cc8
-replicaset.apps/request-observer-6f7ff55cf9   0         0         0       3m6s    app          ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9   app.kubernetes.io/name=request-observer,pod-template-hash=6f7ff55cf9
+replicaset.apps/request-observer-565d589745   0         0         0       6m51s   app          ghcr.io/maxhusseinchreif/request-observer:4f5a4bb080526e53585557e7edd05df44cc4a329   app.kubernetes.io/name=request-observer,pod-template-hash=565d589745
+replicaset.apps/request-observer-759f7694bf   0         0         0       9m24s   app          ghcr.io/maxhusseinchreif/request-observer:4f5a4bb080526e53585557e7edd05df44cc4a329   app.kubernetes.io/name=request-observer,pod-template-hash=759f7694bf
+replicaset.apps/request-observer-78766d4bcd   2         2         2       5m42s   app          ghcr.io/maxhusseinchreif/request-observer:4f5a4bb080526e53585557e7edd05df44cc4a329   app.kubernetes.io/name=request-observer,pod-template-hash=78766d4bcd
+replicaset.apps/request-observer-79689f6dcf   0         0         0       9m8s    app          ghcr.io/maxhusseinchreif/request-observer:4f5a4bb080526e53585557e7edd05df44cc4a329   app.kubernetes.io/name=request-observer,pod-template-hash=79689f6dcf
+replicaset.apps/request-observer-b6f46c64     0         0         0       13m     app          ghcr.io/maxhusseinchreif/request-observer:4f5a4bb080526e53585557e7edd05df44cc4a329   app.kubernetes.io/name=request-observer,pod-template-hash=b6f46c64
 
 NAME                                    READY   STATUS    RESTARTS   AGE     IP            NODE                    NOMINATED NODE   READINESS GATES
-pod/request-observer-6946fc5cc8-hpthr   1/1     Running   0          2m50s   10.244.0.10   desktop-control-plane   <none>           <none>
-pod/request-observer-6946fc5cc8-pqs7x   1/1     Running   0          2m43s   10.244.0.11   desktop-control-plane   <none>           <none>
+pod/request-observer-78766d4bcd-kzmc8   1/1     Running   0          5m42s   10.244.0.13   desktop-control-plane   <none>           <none>
+pod/request-observer-78766d4bcd-z2gj5   1/1     Running   0          2m35s   10.244.0.15   desktop-control-plane   <none>           <none>
 
-NAME                       TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE     SELECTOR
-service/request-observer   NodePort   10.96.245.123   <none>        80:30080/TCP   9m17s   app.kubernetes.io/name=request-observer
+NAME                       TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/request-observer   NodePort   10.96.55.129   <none>        80:30080/TCP   13m   app.kubernetes.io/name=request-observer
 
 NAME                                DATA   AGE
-configmap/kube-root-ca.crt          1      9m18s
-configmap/request-observer-config   2      9m17s
+configmap/kube-root-ca.crt          1      13m
+configmap/request-observer-config   2      13m
 

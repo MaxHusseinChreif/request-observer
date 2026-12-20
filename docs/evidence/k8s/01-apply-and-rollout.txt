@@ -1,10 +1,14 @@
-﻿namespace/request-observer unchanged (server dry run)
-configmap/request-observer-config unchanged (server dry run)
-service/request-observer unchanged (server dry run)
-deployment.apps/request-observer unchanged (server dry run)
+2026-12-20: deploy published category-enabled main image 4f5a4bb080526e53585557e7edd05df44cc4a329
+namespace/request-observer created
+namespace/request-observer unchanged (server dry run)
+configmap/request-observer-config created (server dry run)
+service/request-observer created (server dry run)
+deployment.apps/request-observer created (server dry run)
 namespace/request-observer unchanged
-configmap/request-observer-config unchanged
-service/request-observer unchanged
-deployment.apps/request-observer unchanged
+configmap/request-observer-config created
+service/request-observer created
+deployment.apps/request-observer created
+Waiting for deployment "request-observer" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "request-observer" rollout to finish: 1 of 2 updated replicas are available...
 deployment "request-observer" successfully rolled out
 

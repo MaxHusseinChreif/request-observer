@@ -1,59 +1,46 @@
-﻿Windows localhost:30080 -> Docker loopback-only TCP relay on kind network -> actual node NodePort 30080 -> Service -> two Pods
-GET /health
+2026-12-20: category-enabled SHA 4f5a4bb080526e53585557e7edd05df44cc4a329 through Windows NodePort
 {"status":"ok"}
 
-POST /requests (nine requests)
-{"count":5,"served_by":"request-observer-6946fc5cc8-dwm5j"}
+{"count":1,"served_by":"request-observer-78766d4bcd-kzmc8","category":"general","category_count":1}
 
-{"count":6,"served_by":"request-observer-6946fc5cc8-dwm5j"}
+{"count":2,"served_by":"request-observer-78766d4bcd-kzmc8","category":"general","category_count":2}
 
-{"count":5,"served_by":"request-observer-6946fc5cc8-l9fcv"}
+{"count":1,"served_by":"request-observer-78766d4bcd-z2gj5","category":"general","category_count":1}
 
-{"count":6,"served_by":"request-observer-6946fc5cc8-l9fcv"}
+{"count":3,"served_by":"request-observer-78766d4bcd-kzmc8","category":"general","category_count":3}
 
-{"count":7,"served_by":"request-observer-6946fc5cc8-dwm5j"}
+{"count":4,"served_by":"request-observer-78766d4bcd-kzmc8","category":"general","category_count":4}
 
-{"count":7,"served_by":"request-observer-6946fc5cc8-l9fcv"}
+{"count":2,"served_by":"request-observer-78766d4bcd-z2gj5","category":"general","category_count":2}
 
-{"count":8,"served_by":"request-observer-6946fc5cc8-l9fcv"}
+{"count":3,"served_by":"request-observer-78766d4bcd-z2gj5","category":"general","category_count":3}
 
-{"count":8,"served_by":"request-observer-6946fc5cc8-dwm5j"}
+{"count":4,"served_by":"request-observer-78766d4bcd-z2gj5","category":"general","category_count":4}
 
-{"count":9,"served_by":"request-observer-6946fc5cc8-dwm5j"}
+{"count":5,"served_by":"request-observer-78766d4bcd-kzmc8","category":"general","category_count":5}
 
-GET /stats
-{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":5,"instance":"request-observer-78766d4bcd-kzmc8","version":"4f5a4bb080526e53585557e7edd05df44cc4a329","environment":"kubernetes","by_category":{"general":5}}
 
-{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":5,"instance":"request-observer-78766d4bcd-kzmc8","version":"4f5a4bb080526e53585557e7edd05df44cc4a329","environment":"kubernetes","by_category":{"general":5}}
 
-{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":4,"instance":"request-observer-78766d4bcd-z2gj5","version":"4f5a4bb080526e53585557e7edd05df44cc4a329","environment":"kubernetes","by_category":{"general":4}}
 
-{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":4,"instance":"request-observer-78766d4bcd-z2gj5","version":"4f5a4bb080526e53585557e7edd05df44cc4a329","environment":"kubernetes","by_category":{"general":4}}
 
-{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":4,"instance":"request-observer-78766d4bcd-z2gj5","version":"4f5a4bb080526e53585557e7edd05df44cc4a329","environment":"kubernetes","by_category":{"general":4}}
 
-{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":4,"instance":"request-observer-78766d4bcd-z2gj5","version":"4f5a4bb080526e53585557e7edd05df44cc4a329","environment":"kubernetes","by_category":{"general":4}}
 
-{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":4,"instance":"request-observer-78766d4bcd-z2gj5","version":"4f5a4bb080526e53585557e7edd05df44cc4a329","environment":"kubernetes","by_category":{"general":4}}
 
-{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":5,"instance":"request-observer-78766d4bcd-kzmc8","version":"4f5a4bb080526e53585557e7edd05df44cc4a329","environment":"kubernetes","by_category":{"general":5}}
 
-{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":5,"instance":"request-observer-78766d4bcd-kzmc8","version":"4f5a4bb080526e53585557e7edd05df44cc4a329","environment":"kubernetes","by_category":{"general":5}}
 
-{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":4,"instance":"request-observer-78766d4bcd-z2gj5","version":"4f5a4bb080526e53585557e7edd05df44cc4a329","environment":"kubernetes","by_category":{"general":4}}
 
-{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":4,"instance":"request-observer-78766d4bcd-z2gj5","version":"4f5a4bb080526e53585557e7edd05df44cc4a329","environment":"kubernetes","by_category":{"general":4}}
 
-{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
+{"request_count":4,"instance":"request-observer-78766d4bcd-z2gj5","version":"4f5a4bb080526e53585557e7edd05df44cc4a329","environment":"kubernetes","by_category":{"general":4}}
 
-{"request_count":9,"instance":"request-observer-6946fc5cc8-dwm5j","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
-
-{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
-
-{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
-
-{"request_count":8,"instance":"request-observer-6946fc5cc8-l9fcv","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes"}
-
-Relay binding
-30080/tcp -> 127.0.0.1:30080
 

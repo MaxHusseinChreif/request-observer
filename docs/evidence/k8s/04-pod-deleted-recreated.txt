@@ -1,12 +1,13 @@
-﻿BEFORE
-NAME                                READY   STATUS    RESTARTS   AGE     IP           NODE                    NOMINATED NODE   READINESS GATES
-request-observer-68cb5f6fd8-2xs24   1/1     Running   0          5m35s   10.244.0.6   desktop-control-plane   <none>           <none>
-request-observer-68cb5f6fd8-tcwmz   1/1     Running   0          5m35s   10.244.0.5   desktop-control-plane   <none>           <none>
-pod "request-observer-68cb5f6fd8-2xs24" deleted
+2026-12-20: recovery on category-enabled published image
+BEFORE
+NAME                                READY   STATUS    RESTARTS   AGE     IP            NODE                    NOMINATED NODE   READINESS GATES
+request-observer-78766d4bcd-gbcvt   1/1     Running   0          2m54s   10.244.0.14   desktop-control-plane   <none>           <none>
+request-observer-78766d4bcd-kzmc8   1/1     Running   0          3m7s    10.244.0.13   desktop-control-plane   <none>           <none>
+pod "request-observer-78766d4bcd-gbcvt" deleted
 Waiting for deployment "request-observer" rollout to finish: 1 of 2 updated replicas are available...
 deployment "request-observer" successfully rolled out
 AFTER
-NAME                                READY   STATUS    RESTARTS   AGE     IP           NODE                    NOMINATED NODE   READINESS GATES
-request-observer-68cb5f6fd8-jqc4z   1/1     Running   0          8s      10.244.0.7   desktop-control-plane   <none>           <none>
-request-observer-68cb5f6fd8-tcwmz   1/1     Running   0          5m43s   10.244.0.5   desktop-control-plane   <none>           <none>
+NAME                                READY   STATUS    RESTARTS   AGE     IP            NODE                    NOMINATED NODE   READINESS GATES
+request-observer-78766d4bcd-kzmc8   1/1     Running   0          3m14s   10.244.0.13   desktop-control-plane   <none>           <none>
+request-observer-78766d4bcd-z2gj5   1/1     Running   0          7s      10.244.0.15   desktop-control-plane   <none>           <none>
 
