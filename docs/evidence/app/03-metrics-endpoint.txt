@@ -1,0 +1,16 @@
+GET http://localhost:8000/metrics from request-observer:metrics-local
+# TYPE observer_http_requests_total counter
+observer_http_requests_total{method="GET",route="/health",status="200"} 2.0
+observer_http_requests_total{method="POST",route="/requests",status="200"} 1.0
+observer_http_requests_total{method="POST",route="/requests",status="422"} 1.0
+# TYPE observer_http_requests_created gauge
+# TYPE observer_http_request_duration_seconds histogram
+observer_http_request_duration_seconds_count{method="GET",route="/health"} 2.0
+observer_http_request_duration_seconds_count{method="POST",route="/requests"} 2.0
+# TYPE observer_http_request_duration_seconds_created gauge
+# TYPE observer_http_requests_failed_total counter
+observer_http_requests_failed_total{method="POST",route="/requests",status="422"} 1.0
+# TYPE observer_http_requests_failed_created gauge
+# TYPE observer_category_requests_total counter
+observer_category_requests_total{category="web"} 1.0
+# TYPE observer_category_requests_created gauge
