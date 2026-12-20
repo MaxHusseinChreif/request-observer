@@ -1,5 +1,6 @@
 """Request Observer — a minimal FastAPI starter application."""
 
+import os  # deliberate lint error for the failed-check demo, never merged
 import socket
 import threading
 
