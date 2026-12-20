@@ -5,19 +5,27 @@
 Mostafa Younes owns `k8s/`, this note, and `docs/evidence/k8s/`.
 Names and ports follow `docs/CONTRACTS.md`. Tested on Windows PowerShell,
 Docker Desktop 4.44.3, context `docker-desktop`, Kubernetes v1.36.4, using
-Docker Desktop's `kind` provisioning mode on 2026-12-19.
+Docker Desktop's `kind` provisioning mode. Deployment and category API evidence
+were refreshed on 2026-12-20; the optional probe-failure experiments were recorded
+on 2026-12-19.
 
 The deployed image is
-`ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9`.
-The image was successfully pulled before pinning it. It supports the original
-counter API, but does not yet expose `allowed_categories` or `/metrics`.
-The application owner must merge the categories enhancement before the complete
-category API demo can pass. Then select a successfully published main SHA,
-pull that exact tag, update `newTag`, and repeat the acceptance checks.
+`ghcr.io/maxhusseinchreif/request-observer:4f5a4bb080526e53585557e7edd05df44cc4a329`.
+Main CI run 50554677701 successfully built, tested and published this revision.
+The image was successfully pulled before pinning it. It includes the category
+enhancement merged in PR #10, including `/info.allowed_categories` and validation
+against `ALLOWED_CATEGORIES`. The application `/metrics` endpoint is still a
+separate application-owner deliverable; it is not needed for these Kubernetes
+demonstrations.
+
+The final [image/API verification](../evidence/k8s/10-category-image-verification.txt)
+checks both replicas under concurrent NodePort requests after restoring the
+original categories. The relay's fresh-start safety checks are recorded in
+[startup evidence](../evidence/k8s/11-relay-startup-health.txt).
 
 Observed results, with real output under [evidence](../evidence/k8s/):
 
-- Formatting, lint, and type checks passed; pytest: 3 passed, 1 dependency warning.
+- Formatting, lint, and type checks passed; pytest: 15 passed, 1 dependency warning.
 - Kubeconform v0.8.0: 4 valid resources, 0 invalid, 0 errors.
 - Server dry run and apply passed; Deployment reached 2/2 ready.
 - Both Pod instances responded through the internal Service and through the
@@ -26,10 +34,12 @@ Observed results, with real output under [evidence](../evidence/k8s/):
 - Windows `localhost:30080` initially refused connections; direct access to the
   node IP timed out. A localhost-only Docker TCP relay now forwards Windows
   connections to the real node NodePort. `/health` passes and repeated `/stats`
-  responses show both Pod names with separate counts (9 and 8 in the evidence).
+  responses show both Pod names with separate process-local counts.
   Service port-forward on `localhost:8081` was also tested successfully.
-- ConfigMap injection is demonstrated using the container environment. The
-  `allowed_categories` API demonstration remains blocked by the current image.
+- The full category ConfigMap demo checks `/info` and `POST /requests` on the
+  category-enabled image, rather than only inspecting container environment.
+  The original environment-only transcript is retained separately as historical
+  evidence in [05a](../evidence/k8s/05a-configmap-before-category-image.txt).
 
 ## Decisions and trade-offs
 
@@ -50,8 +60,8 @@ and immutable SHA tag are substituted once through Kustomize.
 
 Each Pod requests 50m CPU and 64Mi memory and is limited to 250m CPU and 256Mi
 memory. Three active Pods request 150m/192Mi and have limits 750m/768Mi, inside
-the planned Terraform quota (requests 1 CPU/1Gi; limits 2 CPU/2Gi; 10 Pods).
-Each container is below the proposed LimitRange maximum of 500m/512Mi.
+the contracted Terraform quota (requests 1 CPU/1Gi; limits 2 CPU/2Gi; 10 Pods).
+Each container is below the configured LimitRange maximum of 500m/512Mi.
 This arithmetic is not evidence that Terraform's resources are already applied.
 ResourceQuota admission requires the relevant requests/limits to be specified;
 a LimitRange can supply defaults before quota evaluation.
@@ -75,7 +85,7 @@ target `docker-desktop` to avoid changing another cluster.
 ```powershell
 kubectl config current-context
 kubectl --context docker-desktop get nodes
-docker pull ghcr.io/maxhusseinchreif/request-observer:e084d9dd024cf804d79130adfac471adbb3383a9
+docker pull ghcr.io/maxhusseinchreif/request-observer:4f5a4bb080526e53585557e7edd05df44cc4a329
 docker pull ghcr.io/yannh/kubeconform:v0.8.0
 kubectl kustomize k8s/
 docker run --rm -v "${PWD}/k8s:/k8s" ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary -ignore-filename-pattern kustomization.yaml /k8s
@@ -109,6 +119,8 @@ On Docker Desktop kind, start the optional host TCP relay once:
 
 It reuses the deployed full-SHA image, reads the node address, checks that the
 node belongs to Docker network `kind`, and publishes only `127.0.0.1:30080`.
+The launcher unwraps the Docker JSON root array consistently in Windows
+PowerShell and waits for a successful `/health` response before reporting ready.
 The Python TCP relay forwards each connection to the node's real port 30080.
 It does not select a Pod or bypass Kubernetes Service balancing. Its container
 has a read-only root filesystem, runs as UID 10001, and drops all capabilities.
@@ -195,37 +207,54 @@ Use a patch file to avoid Windows PowerShell's native JSON quoting differences.
 
 ```powershell
 $patchPath = Join-Path $env:TEMP 'request-observer-configmap-patch.json'
+$requestBodyPath = Join-Path $env:TEMP 'request-observer-iot-request.json'
 '{"data":{"ALLOWED_CATEGORIES":"general,web,mobile,api,iot"}}' | Set-Content -LiteralPath $patchPath -Encoding ascii
+'{"category":"iot"}' | Set-Content -LiteralPath $requestBodyPath -Encoding ascii
+curl.exe --fail --silent --show-error http://localhost:30080/info
+# Initially iot is absent from /info and rejected with HTTP 422:
+curl.exe --silent --show-error --write-out '\nHTTP %{http_code}\n' -H 'Content-Type: application/json' --data-binary "@$requestBodyPath" http://localhost:30080/requests
 kubectl --context docker-desktop -n request-observer exec deployment/request-observer -- printenv ALLOWED_CATEGORIES
 kubectl --context docker-desktop -n request-observer patch configmap request-observer-config --type merge --patch-file $patchPath
+# Without restart, /info still excludes iot and POST still returns 422:
+curl.exe --fail --silent --show-error http://localhost:30080/info
+curl.exe --silent --show-error --write-out '\nHTTP %{http_code}\n' -H 'Content-Type: application/json' --data-binary "@$requestBodyPath" http://localhost:30080/requests
 kubectl --context docker-desktop -n request-observer exec deployment/request-observer -- printenv ALLOWED_CATEGORIES
 kubectl --context docker-desktop -n request-observer rollout restart deployment/request-observer
 kubectl --context docker-desktop -n request-observer rollout status deployment/request-observer --timeout=90s
 kubectl --context docker-desktop -n request-observer exec deployment/request-observer -- printenv ALLOWED_CATEGORIES
+# After rollout, /info includes iot and POST returns 200:
+curl.exe --fail --silent --show-error http://localhost:30080/info
+curl.exe --silent --show-error --write-out '\nHTTP %{http_code}\n' -H 'Content-Type: application/json' --data-binary "@$requestBodyPath" http://localhost:30080/requests
 Remove-Item -LiteralPath $patchPath
 ```
 
 Before restart, the old container keeps `general,web,mobile,api`; after restart,
 the new container gets `general,web,mobile,api,iot`. Reading the environment at
 request time does not update the environment of an already running process.
-After deploying the categories enhancement, also inspect `/info` before and after:
-
-```powershell
-curl.exe --fail --silent --show-error http://localhost:30080/info
-```
-
-The current image lacks `allowed_categories`; do not present its `/info` response
-as successful category validation. If using port-forward, restart it after the
-rollout and use port 8081. Restore the declared settings afterwards:
+The deployed image reports `allowed_categories` and enforces it. Repeat requests
+to observe both Pod instance names; balancing does not guarantee strict alternation.
+If using port-forward, restart it after the rollout and use port 8081.
+Restore the declared settings afterwards:
 
 ```powershell
 kubectl --context docker-desktop apply -k k8s/
 kubectl --context docker-desktop -n request-observer rollout restart deployment/request-observer
 kubectl --context docker-desktop -n request-observer rollout status deployment/request-observer --timeout=90s
 kubectl --context docker-desktop -n request-observer exec deployment/request-observer -- printenv ALLOWED_CATEGORIES
+curl.exe --fail --silent --show-error http://localhost:30080/info
+# Restored behavior: iot is absent and rejected with HTTP 422 again.
+curl.exe --silent --show-error --write-out '\nHTTP %{http_code}\n' -H 'Content-Type: application/json' --data-binary "@$requestBodyPath" http://localhost:30080/requests
+Remove-Item -LiteralPath $requestBodyPath
 ```
 
 Real output: [ConfigMap change](../evidence/k8s/05-configmap-change-visible.txt).
+An initial attempt hit a transport disconnect on the first request immediately
+after rollout; its cleanup restored the original configuration. That diagnostic
+is retained in [05b](../evidence/k8s/05b-api-rollout-transport-failure.txt).
+Deployment readiness does not guarantee that every routing update has reached
+every client path at that instant. If the first connection closes after rollout,
+retry after a short wait. The recorded API verification logs bounded transport
+retries; unexpected HTTP statuses, image versions or category values still fail.
 
 ## Demo 5: readiness versus liveness
 
@@ -325,7 +354,7 @@ tested here. Restore the SHA image with `kubectl apply -k k8s/` afterwards.
 | Relay launcher reports a name conflict | The helper already exists | Inspect `docker ps -a`; remove `request-observer-nodeport-relay` when appropriate, then rerun the launcher |
 | Local image cannot be pulled | Host and node image stores differ | Make image available to the actual node or use the public SHA image |
 | ConfigMap changed but app did not | Existing container environment is unchanged | Restart Deployment, wait for rollout, check each new Pod |
-| allowed_categories absent from /info | Old application image | Ask app owner to merge enhancement; select and verify its published SHA |
+| allowed_categories absent from /info | Old application image or incomplete rollout | Check `/info.version`, the rendered image SHA and rollout status; use the verified category-enabled image |
 | Quota admission rejection | Missing resource values or insufficient namespace quota | Inspect ResourceQuota and LimitRange; coordinate with Terraform owner |
 | Dry run says namespace not found | Namespace was only dry-run created | Apply namespace first, then rerun the bundle dry run |
 

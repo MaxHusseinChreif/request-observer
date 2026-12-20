@@ -1,0 +1,75 @@
+2026-12-20: full ConfigMap category API demonstration on both replicas
+
+BASELINE
+GET /info HTTP 200 {"service": "request-observer", "version": "4f5a4bb080526e53585557e7edd05df44cc4a329", "environment": "kubernetes", "instance": "request-observer-b6f46c64-zvnw4", "allowed_categories": ["general", "web", "mobile", "api"]}
+GET /info HTTP 200 {"service": "request-observer", "version": "4f5a4bb080526e53585557e7edd05df44cc4a329", "environment": "kubernetes", "instance": "request-observer-b6f46c64-psqrx", "allowed_categories": ["general", "web", "mobile", "api"]}
+Validated /info through NodePort on both ready replicas.
+POST /requests category=iot HTTP 422 {"detail": "category 'iot' is not allowed; allowed: general, web, mobile, api"}
+API checks passed for BASELINE
+configmap/request-observer-config patched
+
+PATCHED WITHOUT RESTART
+GET /info HTTP 200 {"service": "request-observer", "version": "4f5a4bb080526e53585557e7edd05df44cc4a329", "environment": "kubernetes", "instance": "request-observer-b6f46c64-zvnw4", "allowed_categories": ["general", "web", "mobile", "api"]}
+GET /info HTTP 200 {"service": "request-observer", "version": "4f5a4bb080526e53585557e7edd05df44cc4a329", "environment": "kubernetes", "instance": "request-observer-b6f46c64-psqrx", "allowed_categories": ["general", "web", "mobile", "api"]}
+Validated /info through NodePort on both ready replicas.
+POST /requests category=iot HTTP 422 {"detail": "category 'iot' is not allowed; allowed: general, web, mobile, api"}
+API checks passed for PATCHED WITHOUT RESTART
+deployment.apps/request-observer restarted
+Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
+deployment "request-observer" successfully rolled out
+
+AFTER RESTART
+python.exe : Traceback (most recent call last):
+At line:19 char:5
++     & .\.venv\Scripts\python.exe $categoryCheckPath 'AFTER RESTART'
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\mosta\AppData\Local\Temp\request-observer-check-category-api.py", line 27, in <module>
+    status, info = call('/info')
+                   ~~~~^^^^^^^^^
+  File "C:\Users\mosta\AppData\Local\Temp\request-observer-check-category-api.py", line 19, in call
+    with opener.open(request, timeout=10) as response:
+         ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mosta\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 489, in open
+    response = self._open(req, data)
+  File "C:\Users\mosta\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 506, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "C:\Users\mosta\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 466, in _call_chain
+    result = func(*args)
+  File "C:\Users\mosta\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 1348, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mosta\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 1323, in do_open
+    r = h.getresponse()
+  File "C:\Users\mosta\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 1430, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "C:\Users\mosta\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 331, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\mosta\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 300, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+                             " response")
+http.client.RemoteDisconnected: Remote end closed connection without response
+Restoring declared ConfigMap settings and healthy deployment
+namespace/request-observer unchanged
+configmap/request-observer-config configured
+service/request-observer unchanged
+deployment.apps/request-observer unchanged
+deployment.apps/request-observer restarted
+Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
+deployment "request-observer" successfully rolled out

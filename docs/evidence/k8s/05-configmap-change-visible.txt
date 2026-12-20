@@ -1,9 +1,24 @@
-﻿BEFORE: container environment
-general,web,mobile,api
+2026-12-20: full ConfigMap category API demonstration on both replicas
+HTTP verification uses direct IPv4 loopback to NodePort; only transient transport errors are retried, and each retry is logged.
+
+BASELINE
+GET /info HTTP 200 {"service": "request-observer", "version": "4f5a4bb080526e53585557e7edd05df44cc4a329", "environment": "kubernetes", "instance": "request-observer-79689f6dcf-frks9", "allowed_categories": ["general", "web", "mobile", "api"]}
+GET /info HTTP 200 {"service": "request-observer", "version": "4f5a4bb080526e53585557e7edd05df44cc4a329", "environment": "kubernetes", "instance": "request-observer-79689f6dcf-v96q7", "allowed_categories": ["general", "web", "mobile", "api"]}
+Validated /info through NodePort on both ready replicas.
+POST /requests category=iot HTTP 422 {"detail": "category 'iot' is not allowed; allowed: general, web, mobile, api"}
+API checks passed for BASELINE
 configmap/request-observer-config patched
-AFTER PATCH, BEFORE RESTART: existing container environment
-general,web,mobile,api
+
+PATCHED WITHOUT RESTART
+GET /info HTTP 200 {"service": "request-observer", "version": "4f5a4bb080526e53585557e7edd05df44cc4a329", "environment": "kubernetes", "instance": "request-observer-79689f6dcf-frks9", "allowed_categories": ["general", "web", "mobile", "api"]}
+GET /info HTTP 200 {"service": "request-observer", "version": "4f5a4bb080526e53585557e7edd05df44cc4a329", "environment": "kubernetes", "instance": "request-observer-79689f6dcf-v96q7", "allowed_categories": ["general", "web", "mobile", "api"]}
+Validated /info through NodePort on both ready replicas.
+POST /requests category=iot HTTP 422 {"detail": "category 'iot' is not allowed; allowed: general, web, mobile, api"}
+API checks passed for PATCHED WITHOUT RESTART
 deployment.apps/request-observer restarted
+Waiting for deployment spec update to be observed...
+Waiting for deployment spec update to be observed...
+Waiting for deployment "request-observer" rollout to finish: 0 out of 2 new replicas have been updated...
 Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
 Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
 Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
@@ -11,10 +26,14 @@ Waiting for deployment "request-observer" rollout to finish: 1 old replicas are 
 Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
 deployment "request-observer" successfully rolled out
-AFTER RESTART: container environment
-general,web,mobile,api,iot
-Current image lacks allowed_categories; API category demonstration remains blocked.
-{"service":"request-observer","version":"e084d9dd024cf804d79130adfac471adbb3383a9","environment":"kubernetes","instance":"request-observer-6f7ff55cf9-wk2k6"}
+
+AFTER RESTART
+GET /info HTTP 200 {"service": "request-observer", "version": "4f5a4bb080526e53585557e7edd05df44cc4a329", "environment": "kubernetes", "instance": "request-observer-565d589745-k4dzj", "allowed_categories": ["general", "web", "mobile", "api", "iot"]}
+GET /info HTTP 200 {"service": "request-observer", "version": "4f5a4bb080526e53585557e7edd05df44cc4a329", "environment": "kubernetes", "instance": "request-observer-565d589745-db6mc", "allowed_categories": ["general", "web", "mobile", "api", "iot"]}
+Validated /info through NodePort on both ready replicas.
+POST /requests category=iot HTTP 200 {"count": 1, "served_by": "request-observer-565d589745-k4dzj", "category": "iot", "category_count": 1}
+API checks passed for AFTER RESTART
+Restoring declared ConfigMap settings and healthy deployment
 namespace/request-observer unchanged
 configmap/request-observer-config configured
 service/request-observer unchanged
@@ -23,10 +42,18 @@ deployment.apps/request-observer restarted
 Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
 Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
 Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "request-observer" rollout to finish: 1 out of 2 new replicas have been updated...
 Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "request-observer" rollout to finish: 1 old replicas are pending termination...
 deployment "request-observer" successfully rolled out
+
 RESTORED
-general,web,mobile,api
+GET /info HTTP 200 {"service": "request-observer", "version": "4f5a4bb080526e53585557e7edd05df44cc4a329", "environment": "kubernetes", "instance": "request-observer-78766d4bcd-gbcvt", "allowed_categories": ["general", "web", "mobile", "api"]}
+GET /info HTTP 200 {"service": "request-observer", "version": "4f5a4bb080526e53585557e7edd05df44cc4a329", "environment": "kubernetes", "instance": "request-observer-78766d4bcd-kzmc8", "allowed_categories": ["general", "web", "mobile", "api"]}
+Validated /info through NodePort on both ready replicas.
+Transport retry 1: Remote end closed connection without response
+POST /requests category=iot HTTP 422 {"detail": "category 'iot' is not allowed; allowed: general, web, mobile, api"}
+API checks passed for RESTORED
+Full API ConfigMap demo PASSED and original configuration restored.
 

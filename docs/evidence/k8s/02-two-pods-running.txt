@@ -1,4 +1,3 @@
-﻿NAME                                READY   STATUS    RESTARTS   AGE    IP           NODE                    NOMINATED NODE   READINESS GATES
-request-observer-68cb5f6fd8-2xs24   1/1     Running   0          111s   10.244.0.6   desktop-control-plane   <none>           <none>
-request-observer-68cb5f6fd8-tcwmz   1/1     Running   0          111s   10.244.0.5   desktop-control-plane   <none>           <none>
-
+NAME                                READY   STATUS    RESTARTS   AGE     IP            NODE                    NOMINATED NODE   READINESS GATES
+request-observer-78766d4bcd-kzmc8   1/1     Running   0          3m14s   10.244.0.13   desktop-control-plane   <none>           <none>
+request-observer-78766d4bcd-z2gj5   1/1     Running   0          7s      10.244.0.15   desktop-control-plane   <none>           <none>

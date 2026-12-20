@@ -1,0 +1,8 @@
+2026-12-20: fresh relay launch with PowerShell JSON array handling and health wait
+5af47608abdf97e08e1557eec5ef705a237a9f7cf0f1fce9d2d2bb21a54709b2
+Windows localhost:30080 now forwards to node 172.21.0.2:30080.
+Cleanup: docker rm -f request-observer-nodeport-relay
+{"status":"ok"}
+
+30080/tcp -> 127.0.0.1:30080
+
