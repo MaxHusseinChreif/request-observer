@@ -1,0 +1,92 @@
+rule_files:
+  - ../alerts.yml
+evaluation_interval: 1m
+
+tests:
+  - name: two_percent_stays_below_threshold
+    interval: 1m
+    input_series:
+      - series: observer_http_requests_total{method="POST",route="/requests",status="200"}
+        values: '0+58.8x20'
+      - series: observer_http_requests_total{method="POST",route="/requests",status="422"}
+        values: '0+1.2x20'
+      - series: observer_http_requests_failed_total{method="POST",route="/requests",status="422"}
+        values: '0+1.2x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: ObserverHighErrorRate
+        exp_alerts: []
+
+  - name: fifty_percent_at_low_traffic_stays_quiet
+    interval: 1m
+    input_series:
+      - series: observer_http_requests_total{method="POST",route="/requests",status="200"}
+        values: '0+1.5x20'
+      - series: observer_http_requests_total{method="POST",route="/requests",status="422"}
+        values: '0+1.5x20'
+      - series: observer_http_requests_failed_total{method="POST",route="/requests",status="422"}
+        values: '0+1.5x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: ObserverHighErrorRate
+        exp_alerts: []
+
+  - name: twenty_percent_moves_from_pending_to_firing
+    interval: 1m
+    input_series:
+      - series: observer_http_requests_total{method="POST",route="/requests",status="200"}
+        values: '0+48x20'
+      - series: observer_http_requests_total{method="POST",route="/requests",status="422"}
+        values: '0+12x20'
+      - series: observer_http_requests_failed_total{method="POST",route="/requests",status="422"}
+        values: '0+12x20'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: ObserverHighErrorRate
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: ObserverHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: More than 5% of requests failed over the last 5 minutes
+              description: Error ratio is 20% (status >= 400).
+
+  - name: alert_resolves_after_errors_stop
+    interval: 1m
+    input_series:
+      - series: observer_http_requests_total{method="POST",route="/requests",status="200"}
+        values: '0+48x12 636+60x10'
+      - series: observer_http_requests_total{method="POST",route="/requests",status="422"}
+        values: '0+12x12 144+0x10'
+      - series: observer_http_requests_failed_total{method="POST",route="/requests",status="422"}
+        values: '0+12x12 144+0x10'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: ObserverHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: More than 5% of requests failed over the last 5 minutes
+              description: Error ratio is 20% (status >= 400).
+      - eval_time: 20m
+        alertname: ObserverHighErrorRate
+        exp_alerts: []
+
+  - name: health_checks_do_not_make_a_few_errors_fire
+    # 2 replicas x 1 health check every 10 s = 12 /health per minute (0.2 req/s), plus 4 rejected
+    # user requests per minute (0.067 req/s): real user traffic stays below the 0.1 req/s floor.
+    interval: 1m
+    input_series:
+      - series: observer_http_requests_total{method="GET",route="/health",status="200"}
+        values: '0+12x20'
+      - series: observer_http_requests_total{method="POST",route="/requests",status="422"}
+        values: '0+4x20'
+      - series: observer_http_requests_failed_total{method="POST",route="/requests",status="422"}
+        values: '0+4x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: ObserverHighErrorRate
+        exp_alerts: []

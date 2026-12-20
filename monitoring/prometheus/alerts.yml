@@ -1,0 +1,19 @@
+groups:
+  - name: request-observer
+    rules:
+      - alert: ObserverHighErrorRate
+        # /health is excluded everywhere: the Compose health checks (and Kubernetes probes) call it
+        # every few seconds. With 2 replicas that alone is 0.2 req/s, above the 0.1 req/s floor, so a
+        # handful of user errors would fire the alert, and the health 200s dilute the error ratio.
+        expr: |
+          (
+            sum(rate(observer_http_requests_failed_total{route!="/health"}[5m]))
+            / sum(rate(observer_http_requests_total{route!="/health"}[5m]))
+          ) > 0.05
+          and sum(rate(observer_http_requests_total{route!="/health"}[5m])) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 5% of requests failed over the last 5 minutes"
+          description: "Error ratio is {{ $value | humanizePercentage }} (status >= 400)."
