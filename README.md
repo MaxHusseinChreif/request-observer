@@ -41,7 +41,7 @@ change reached `main` through a reviewed pull request; the lead reviewed every t
 Live view: [Insights → Contributors](https://github.com/MaxHusseinChreif/request-observer/graphs/contributors) and
 [closed pull requests](https://github.com/MaxHusseinChreif/request-observer/pulls?q=is%3Apr+is%3Aclosed).
 
-Each member keeps a learning note with decisions, trade-offs, troubleshooting and defence questions:
+Each member keeps a learning note with decisions, trade-offs, troubleshooting and self-check questions:
 [app and metrics](docs/notes/app-and-metrics.md),
 [runtime, observability, Ansible](docs/notes/runtime-observability-ansible.md),
 [Kubernetes](docs/notes/kubernetes.md), [Terraform](docs/notes/terraform.md).

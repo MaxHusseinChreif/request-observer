@@ -51,7 +51,7 @@ The stats count should be 2, with one request in each accepted category.
 | A category with spaces fails | The input becomes empty after trimming | Send 1–32 non-space characters |
 | A ConfigMap edit has no effect | Kubernetes injects env vars at container start | Run `kubectl rollout restart deployment/request-observer -n request-observer` |
 
-## Defence questions
+## Self-check questions
 
 1. **What does the category validator do?** It trims, lowercases, and enforces 1–32 characters;
    send mixed case or whitespace to verify the response, and empty input to verify 422.
