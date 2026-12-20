@@ -71,7 +71,7 @@ request out of 150 got a 502, because Nginx can briefly keep the address of a re
 | `nginx.conf` change has no effect | Nginx reads its config only at start or reload | `docker compose exec nginx nginx -t`, then `docker compose restart nginx` |
 | The wrong image is running | `IMAGE` / `IMAGE_TAG` are still set in the shell, which overrides `.env` | `Remove-Item Env:IMAGE, Env:IMAGE_TAG` |
 
-### Likely defence questions
+### Self-check questions
 
 1. **Why put Nginx in front of the app?** It gives one public entry point where we can block
    `/metrics`, set timeouts and spread traffic over replicas without changing the app. Check:
@@ -162,7 +162,7 @@ own `instance` label, and `sum(rate(...))` adds them into the global view. Alway
 | An edited dashboard JSON does not show up | Grafana checks the files every 30 s | Wait, then reload the page; otherwise `docker compose restart grafana` |
 | `ObserverHighErrorRate` is missing in `/rules` | `alerts.yml` was added after Prometheus started | `curl.exe -X POST http://localhost:9090/-/reload` |
 
-### Likely defence questions
+### Self-check questions
 
 5. **Why does Prometheus bypass Nginx?** Nginx blocks `/metrics` and would send each scrape to a
    different replica. Prometheus is on the same network and reads each replica directly. Check:
@@ -247,7 +247,7 @@ back is the same command with the previous SHA.
 | `Start the application` times out | The app never becomes healthy, or the image pull is slow | `docker compose -f /srv/request-observer/compose.yaml logs app` on the host |
 | `deploy` gets `permission denied` on the Docker socket | Group membership applies at the next login | Log out and in again |
 
-### Likely defence questions
+### Self-check questions
 
 8. **Why Ansible and Terraform both?** Terraform creates and tracks resources with state. Ansible
    configures what is inside a host, without state, by comparing desired and actual every run.
