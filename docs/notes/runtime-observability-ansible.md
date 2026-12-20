@@ -148,7 +148,9 @@ own `instance` label, and `sum(rate(...))` adds them into the global view. Alway
 - `or vector(0)` in the error rate shows 0% when nothing has failed yet. Without it the panel says
   "No data", because the failure counter does not exist before the first failure.
 - `/health` is left out of traffic and latency: the container health check calls it every 10 seconds and
-  would make latency look better than users see. The error rate keeps it, to match the alert exactly.
+  would make latency look better than users see. The error rate leaves it out too, exactly like the
+  alert: with 2 replicas the health checks alone are 0.2 req/s, which would dilute the ratio and
+  satisfy the alert's 0.1 req/s traffic floor without any user traffic.
 - `histogram_quantile` estimates p95 from the histogram buckets, so it is not an exact value.
 
 ### Troubleshooting

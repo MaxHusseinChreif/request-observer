@@ -1,0 +1,7 @@
+2026-12-20: category-enabled published image verification
+Concurrent successful NodePort requests: 32
+Instances: ['request-observer-78766d4bcd-kzmc8', 'request-observer-78766d4bcd-z2gj5']
+Image version: 4f5a4bb080526e53585557e7edd05df44cc4a329
+Restored allowed categories: ['general', 'web', 'mobile', 'api']
+Both ready replicas use the verified image and restored ConfigMap values.
+

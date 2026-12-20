@@ -1,0 +1,11 @@
+promtool check rules alerts.yml (prom/prometheus:v3.17.0)
+Checking alerts.yml
+  SUCCESS: 1 rules found
+
+
+promtool test rules tests/alerts_test.yml (prom/prometheus:v3.17.0)
+5 cases: 2% stays quiet, 50% at low traffic stays quiet, 20% pending then firing, recovery,
+health checks + a few errors stay quiet (/health excluded)
+Processing test file: tests/alerts_test.yml
+  SUCCESS
+
