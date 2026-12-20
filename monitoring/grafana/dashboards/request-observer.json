@@ -165,7 +165,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "100 * (sum(rate(observer_http_requests_failed_total[5m])) or vector(0)) / sum(rate(observer_http_requests_total[5m]))",
+          "expr": "100 * (sum(rate(observer_http_requests_failed_total{route!=\"/health\"}[5m])) or vector(0)) / sum(rate(observer_http_requests_total{route!=\"/health\"}[5m]))",
           "legendFormat": "error rate",
           "refId": "A",
           "range": true,
